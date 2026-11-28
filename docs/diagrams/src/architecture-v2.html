@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OurTimes — System Architecture v2</title>
+<style>
+  :root {
+    --ink: #1d2433; --muted: #5b6475; --line: #c9d0dc; --bg: #ffffff;
+    --ui: #1f5fbf; --vm: #2e7d32; --data: #c25e00; --db: #6a1b9a; --os: #455a64; --qa: #00796b;
+    --done: #2e7d32; --wip: #e09b00; --plan: #8a94a6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  .page { width: 1500px; padding: 28px 32px 22px; }
+  header { text-align: center; margin-bottom: 14px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .legend { display: flex; justify-content: center; gap: 22px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .grid { display: grid; grid-template-columns: 1fr 330px; gap: 22px; }
+  .layer { border: 2px solid; border-radius: 10px; overflow: hidden; background: #fff; }
+  .layer > .hd { color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .6px; padding: 7px 12px; display: flex; justify-content: space-between; }
+  .layer > .hd .tech { font-weight: 500; letter-spacing: 0; opacity: .95; }
+  .layer > .bd { display: flex; gap: 10px; padding: 10px; flex-wrap: wrap; }
+  .box { flex: 1 1 0; min-width: 190px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 9px; position: relative; background: #fbfcfe; }
+  .box.plan { border-style: dashed; background: #fafafa; }
+  .box .nm { font-weight: 700; font-size: 14px; font-family: "Consolas", "Menlo", monospace; }
+  .box .ds { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .box .dot { position: absolute; top: 9px; right: 9px; }
+  .done { background: var(--done); } .wip { background: var(--wip); } .plan-dot { background: #fff; border: 2px dashed var(--plan); }
+  .arrow { display: flex; justify-content: center; gap: 70px; font-size: 12px; color: var(--muted); padding: 5px 0; }
+  .arrow span { display: inline-flex; align-items: center; gap: 6px; }
+  .arrow b { font-size: 16px; color: var(--ink); }
+  .side .layer { margin-bottom: 14px; }
+  .side .box { min-width: 100%; }
+  .db-row { display: flex; gap: 10px; width: 100%; }
+  .sqlite { margin: 2px auto 0; border: 2px solid var(--db); border-radius: 8px; padding: 6px 18px; text-align: center; font-size: 13px; color: var(--db); font-weight: 700; background: #f8f1fb; }
+  .sqlite small { display: block; font-weight: 500; color: var(--muted); }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>OurTimes — System Architecture (v2, Assignment 3)</h1>
+    <div class="sub">Single-Activity Android app · Java 11 · Layered MVVM + Repository (Android Jetpack) · local-only persistence</div>
+    <div class="legend">
+      <span><i class="dot done"></i> Implemented</span>
+      <span><i class="dot wip"></i> In progress (A3)</span>
+      <span><i class="dot plan-dot"></i> Planned / deferred to A4</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Main layered stack -->
+    <div>
+      <div class="layer" style="border-color: var(--ui)">
+        <div class="hd" style="background: var(--ui)"><span>1 · PRESENTATION LAYER (UI)</span><span class="tech">XML layouts · ViewBinding · Material · RecyclerView · Navigation 2.10</span></div>
+        <div class="bd">
+          <div class="box"><i class="dot done"></i><div class="nm">MainActivity</div><div class="ds">Single Activity; hosts <code>NavHostFragment</code> and <code>nav_graph.xml</code>; fails gracefully if the host is missing</div></div>
+          <div class="box"><i class="dot done"></i><div class="nm">GalleryFragment</div><div class="ds">2-column grid via <code>MemoryGridAdapter</code> / <code>MemoryViewHolder</code>; observes memories from the ViewModel</div></div>
+          <div class="box"><i class="dot wip"></i><div class="nm">EditMemoryFragment</div><div class="ds">Add &amp; edit form (title, notes, date, location, rating, photos) — Task 2</div></div>
+          <div class="box plan"><i class="dot plan-dot"></i><div class="nm">Search / Sort / Filter</div><div class="ds">Text search, date &amp; rating filters bound to ViewModel state</div></div>
+        </div>
+      </div>
+
+      <div class="arrow"><span><b>↑</b> observes <code>LiveData&lt;List&lt;MemoryEntity&gt;&gt;</code>, <code>errorMessage</code></span><span><b>↓</b> <code>save()</code> · <code>delete()</code> · <code>getMemory(id)</code></span></div>
+
+      <div class="layer" style="border-color: var(--vm)">
+        <div class="hd" style="background: var(--vm)"><span>2 · PRESENTATION LOGIC (VIEWMODEL)</span><span class="tech">Jetpack Lifecycle 2.10 · ViewModel · LiveData</span></div>
+        <div class="bd">
+          <div class="box"><i class="dot done"></i><div class="nm">MemoryViewModel</div><div class="ds">AndroidViewModel, Activity-scoped so Gallery and Edit share one instance; survives rotation; turns repository results into UI state (<code>allMemories</code>, <code>errorMessage</code>, <code>lastSavedId</code>)</div></div>
+        </div>
+      </div>
+
+      <div class="arrow"><span><b>↓</b> <code>insert / update / delete(memory, callback)</code></span><span><b>↑</b> callback posted to main thread · LiveData passthrough</span></div>
+
+      <div class="layer" style="border-color: var(--data)">
+        <div class="hd" style="background: var(--data)"><span>3 · DATA / BUSINESS LAYER</span><span class="tech">Plain Java · java.util.concurrent</span></div>
+        <div class="bd">
+          <div class="box"><i class="dot done"></i><div class="nm">MemoryRepository</div><div class="ds">Single source of truth; validates, runs writes off the main thread, converts exceptions into user-friendly messages</div></div>
+          <div class="box"><i class="dot done"></i><div class="nm">MemoryValidator</div><div class="ds">Business rules: title required (≤100 chars), rating 1–5, date required. No Android code → JVM unit-tested</div></div>
+          <div class="box"><i class="dot done"></i><div class="nm">databaseExecutor</div><div class="ds">Fixed pool of 4 background threads; Room forbids blocking queries on the UI thread</div></div>
+        </div>
+      </div>
+
+      <div class="arrow"><span><b>↓</b> DAO calls (background thread)</span><span><b>↑</b> row ids · <code>LiveData</code> re-emits on table change</span></div>
+
+      <div class="layer" style="border-color: var(--db)">
+        <div class="hd" style="background: var(--db)"><span>4 · PERSISTENCE LAYER</span><span class="tech">Jetpack Room 2.8.5 (compile-time checked SQL) · SQLite</span></div>
+        <div class="bd">
+          <div class="db-row">
+            <div class="box"><i class="dot done"></i><div class="nm">AppDatabase</div><div class="ds">Thread-safe singleton (v1); seeds sample memories on first launch</div></div>
+            <div class="box"><i class="dot wip"></i><div class="nm">MemoryDao</div><div class="ds">CRUD + newest-first list done; search/filter queries in progress</div></div>
+            <div class="box"><i class="dot done"></i><div class="nm">@Entity classes</div><div class="ds"><code>MemoryEntity</code> · <code>AttachmentEntity</code> · <code>MemoryAttachmentCrossRefEntity</code> (many-to-many)</div></div>
+          </div>
+          <div class="sqlite">ourtimes.db<small>on-device SQLite file in the app's private storage</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side column -->
+    <div class="side">
+      <div class="layer" style="border-color: var(--os)">
+        <div class="hd" style="background: var(--os)"><span>ANDROID PLATFORM</span></div>
+        <div class="bd">
+          <div class="box"><i class="dot done"></i><div class="nm">Activity / Fragment lifecycle</div><div class="ds">OS handles suspend &amp; close; ViewModel keeps state across configuration changes</div></div>
+          <div class="box plan"><i class="dot plan-dot"></i><div class="nm">Photo Picker</div><div class="ds">User attaches existing photos; only the content URI is stored in <code>AttachmentEntity.uri</code> (no copies → saves disk space)</div></div>
+          <div class="box plan"><i class="dot plan-dot"></i><div class="nm">Media permissions</div><div class="ds">Checked on <code>onStart</code>; features stubbed with a settings link if denied</div></div>
+          <div class="box plan"><i class="dot plan-dot"></i><div class="nm">Credential Manager</div><div class="ds">Login deferred: needs API 34 while minSdk is 24</div></div>
+        </div>
+      </div>
+
+      <div class="layer" style="border-color: var(--qa)">
+        <div class="hd" style="background: var(--qa)"><span>QUALITY &amp; DELIVERY</span></div>
+        <div class="bd">
+          <div class="box"><i class="dot done"></i><div class="nm">GitHub Actions CI</div><div class="ds">Every push / PR: build debug APK, run unit tests, compile instrumented tests, upload APK artifact</div></div>
+          <div class="box"><i class="dot done"></i><div class="nm">JUnit tests (JVM)</div><div class="ds"><code>MemoryValidatorTest</code>, <code>MemoryGalleryItemTest</code></div></div>
+          <div class="box"><i class="dot done"></i><div class="nm">Room instrumented tests</div><div class="ds"><code>MemoryDaoTest</code> on an in-memory database (emulator)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>All data stays on the device — no remote server, account system or network back-end in this release.</footer>
+</div>
+</body>
+</html>
