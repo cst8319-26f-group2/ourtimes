@@ -25,17 +25,22 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Matches toolchainVersion in gradle/gradle-daemon-jvm.properties
       - name: Set up JDK 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "25"
 
+      # Only platform-tools: the action's default also requests the legacy 'tools' package,
+      # which no longer exists in the SDK repository and makes sdkmanager fail.
+      # AGP downloads the compile SDK platform itself during the build.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
 
       # Caches Gradle downloads between runs so builds stay fast
       - name: Set up Gradle
