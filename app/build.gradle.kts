@@ -51,6 +51,7 @@ dependencies {
 
     val nav_version = "2.10.2"
     val room_version = "2.8.5"
+    val lifecycle_version = "2.10.0"
 
     // Navigation components for Fragments
     // https://developer.android.com/guide/navigation#kts
@@ -61,4 +62,9 @@ dependencies {
     // https://developer.android.com/jetpack/androidx/releases/room#kts
     implementation("androidx.room:room-runtime:$room_version")
     annotationProcessor("androidx.room:room-compiler:$room_version")
+
+    // ViewModel + LiveData (MVVM presentation logic layer)
+    // https://developer.android.com/jetpack/androidx/releases/lifecycle
+    implementation("androidx.lifecycle:lifecycle-viewmodel:$lifecycle_version")
+    implementation("androidx.lifecycle:lifecycle-livedata:$lifecycle_version")
 }

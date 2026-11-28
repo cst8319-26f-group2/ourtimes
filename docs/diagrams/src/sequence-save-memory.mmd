@@ -1,0 +1,37 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant Edit as EditMemoryFragment<br/>(Task 2, in progress)
+    participant VM as MemoryViewModel
+    participant Repo as MemoryRepository
+    participant Val as MemoryValidator
+    participant Exec as databaseExecutor<br/>(background thread)
+    participant Dao as MemoryDao (Room)
+    participant DB as SQLite<br/>ourtimes.db
+    participant Gallery as GalleryFragment
+
+    User->>Edit: Fill form, tap Save
+    Edit->>VM: save(memory)
+    VM->>Repo: insert(memory, callback)
+    Repo->>Val: validate(memory)
+
+    alt Invalid input (e.g. empty title, rating outside 1-5)
+        Val-->>Repo: "Title is required"
+        Repo-->>VM: callback(false, error) on main thread
+        VM-->>Edit: errorMessage LiveData
+        Edit-->>User: Show error, keep form open
+    else Valid
+        Val-->>Repo: null (valid)
+        Repo->>Exec: execute(write task)
+        Exec->>Dao: insert(memory)
+        Dao->>DB: INSERT INTO memory
+        DB-->>Dao: new row id
+        Dao-->>Exec: id
+        Exec-->>VM: callback(true, id) posted to main thread
+        VM-->>Edit: lastSavedId LiveData
+        Edit-->>User: Navigate back to gallery
+        Note over Dao,Gallery: Room notices the memory table changed
+        Dao-->>VM: getAllMemories() LiveData re-emits
+        VM-->>Gallery: updated List#lt;MemoryEntity#gt;
+        Gallery-->>User: Grid shows the new memory (newest first)
+    end
