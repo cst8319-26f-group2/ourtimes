@@ -16,14 +16,17 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.grouptwo.ourtimes.databinding.FragmentGalleryBinding;
 import com.grouptwo.ourtimes.ui.gallery.adapter.MemoryGridAdapter;
+import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;
 
 public class GalleryFragment extends Fragment {
     private FragmentGalleryBinding binding;
     private MemoryGridAdapter adapter;
+    private MemoryViewModel viewModel;
 
     @Nullable
     @Override
@@ -39,7 +42,7 @@ public class GalleryFragment extends Fragment {
         this.adjustView(view);
         this.setupRecyclerView();
         this.setupNavigationHooks();
-        this.loadPlaceholderData();
+        this.observeMemories();
     }
 
     private void adjustView(@NonNull View view) {
@@ -74,9 +77,21 @@ public class GalleryFragment extends Fragment {
         this.binding.fabAddMemory.setOnClickListener(click -> this.navigateToCreateMemory());
     }
 
-    // TEMPORARY UNTIL WE HAVE ACTUAL MEMORIES STORED
-    private void loadPlaceholderData() {
-        this.adapter.setItems(MemoryGalleryItem.getSampleItems());
+    // Memories come from Room through the ViewModel. LiveData re-emits whenever the table changes,
+    // so the grid refreshes by itself after a memory is added, edited or deleted.
+    private void observeMemories() {
+        // Activity-scoped so the Edit screen can share the same ViewModel instance
+        this.viewModel = new ViewModelProvider(this.requireActivity()).get(MemoryViewModel.class);
+
+        this.viewModel.getAllMemories().observe(this.getViewLifecycleOwner(),
+                memories -> this.adapter.setItems(MemoryGalleryItem.fromEntities(memories)));
+
+        this.viewModel.getErrorMessage().observe(this.getViewLifecycleOwner(), message -> {
+            if (message != null) {
+                Toast.makeText(this.requireContext(), message, Toast.LENGTH_LONG).show();
+                this.viewModel.clearError();
+            }
+        });
     }
 
     // REQUIRES TASK 2: EDITFRAGMENT

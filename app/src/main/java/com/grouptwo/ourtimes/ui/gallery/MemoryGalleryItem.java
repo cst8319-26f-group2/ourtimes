@@ -23,37 +23,31 @@ public class MemoryGalleryItem {
         this.attachmentUrl = attachmentUrl;
     }
 
-    public static List<MemoryGalleryItem> getSampleItems() {
-        List<MemoryGalleryItem> samples = new ArrayList<>();
-        long dayMs = 86_400_000L;
-        long now = System.currentTimeMillis();
+    // Placeholder icons cycled by id until real photo attachments are loaded (keeps the grid varied)
+    private static final int[] PLACEHOLDER_ICONS = {
+            android.R.drawable.ic_menu_camera,
+            android.R.drawable.ic_menu_gallery,
+            android.R.drawable.ic_menu_compass,
+            android.R.drawable.ic_menu_mapmode,
+            android.R.drawable.ic_menu_edit,
+            android.R.drawable.ic_menu_myplaces
+    };
 
-        samples.add(createSample(1, "Parliament Hill Sunset", "Walked along the river after class.",
-                5, now - (dayMs * 14), "Ottawa, ON", android.R.drawable.ic_menu_camera));
-        samples.add(createSample(2, "Rideau Canal Walk", "Grabbed hot chocolate by the locks.",
-                4, now - (dayMs * 10), "Ottawa, ON", android.R.drawable.ic_menu_gallery));
-        samples.add(createSample(3, "Rogers Centre Game", "Great seats near third base.",
-                5, now - (dayMs * 7), "Toronto, ON", android.R.drawable.ic_menu_compass));
-        samples.add(createSample(4, "Gatineau Park Hike", "Lookout trail before the snow.",
-                5, now - (dayMs * 5), "Chelsea, QC", android.R.drawable.ic_menu_mapmode));
-        samples.add(createSample(5, "Sprint 2 UML Session", "Finalized the ER and MVVM diagrams.",
-                3, now - (dayMs * 2), "Algonquin College", android.R.drawable.ic_menu_edit));
-        samples.add(createSample(6, "ByWard Market Lunch", "Tried a new spot downtown.",
-                4, now - dayMs, "Ottawa, ON", android.R.drawable.ic_menu_myplaces));
-
-        return samples;
+    /** Wraps a memory loaded from Room for display in the gallery grid. */
+    public static MemoryGalleryItem fromEntity(MemoryEntity memory) {
+        int icon = PLACEHOLDER_ICONS[Math.abs(memory.id) % PLACEHOLDER_ICONS.length];
+        // TODO: pass the first attachment's URI once attachments are stored
+        return new MemoryGalleryItem(memory, icon, null);
     }
 
-    private static MemoryGalleryItem createSample(int id, String title, String description,
-                                                  int rating, long timestamp, String location,
-                                                  @DrawableRes int iconResId) {
-        MemoryEntity entity = new MemoryEntity();
-        entity.id = id;
-        entity.title = title;
-        entity.description = description;
-        entity.rating = rating;
-        entity.timestamp = timestamp;
-        entity.location = location;
-        return new MemoryGalleryItem(entity, iconResId, null);
+    public static List<MemoryGalleryItem> fromEntities(@Nullable List<MemoryEntity> memories) {
+        List<MemoryGalleryItem> items = new ArrayList<>();
+        if (memories == null) {
+            return items;
+        }
+        for (MemoryEntity memory : memories) {
+            items.add(fromEntity(memory));
+        }
+        return items;
     }
 }
