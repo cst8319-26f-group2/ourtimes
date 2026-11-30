@@ -2,6 +2,7 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="6dp"
@@ -20,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="140dp"
             android:background="#E8EEF5"
-            android:contentDescription="Memory photo thumbnail"
+            android:contentDescription="Memory thumbnail"
             android:padding="28dp"
             android:scaleType="centerInside"
             app:srcCompat="@android:drawable/ic_menu_gallery" />
@@ -37,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Memory Title"
+                tools:text="Memory Title"
                 android:textColor="#1A1C1E"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -49,7 +50,7 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Nov 25, 2026 - Ottawa, ON"
+                tools:text="Nov 25, 2026 - Ottawa, ON"
                 android:textColor="#5C6470"
                 android:textSize="12sp" />
 
@@ -58,7 +59,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Rating: 5★"
+                tools:text="Rating: 5★"
                 android:textColor="#D97706"
                 android:textSize="12sp"
                 android:textStyle="bold" />
