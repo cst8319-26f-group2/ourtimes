@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_margin="6dp"
+    tools:context=".ui.detail.DetailFragment">
+
+    <!-- TODO: Change 'android' back to 'tools' where applicable (testing nav in-app) -->
+    <TextView
+        android:id="@+id/detail_tv_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/detail_btn_edit"
+        android:layout_marginEnd="6dp"
+        tools:text="Title Example" />
+
+    <RatingBar
+        android:id="@+id/detail_rating"
+        style="@style/Widget.AppCompat.RatingBar.Small"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/detail_tv_title"
+        app:layout_constraintStart_toStartOf="parent"
+        android:numStars="5" />
+
+    <!-- MaterialButton needed for icon in button, style needed to remove excess padding -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/detail_btn_edit"
+        style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/detail_rating"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:icon="@android:drawable/ic_menu_edit"
+        app:iconPadding="0dp"
+        app:iconGravity="textStart" />
+
+    <!-- TODO: Replace stock photo with grey rectangle? (no image placeholder) -->
+    <ImageView
+        android:id="@+id/detail_imageView"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:importantForAccessibility="no"
+        app:layout_constraintTop_toBottomOf="@id/detail_rating"
+        app:layout_constraintStart_toStartOf="parent"
+        android:paddingVertical="6dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
+        android:src="@drawable/museora_pups_10547408_1920" />
+
+    <TextView
+        android:id="@+id/detail_tv_date"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintWidth_default="percent"
+        app:layout_constraintWidth_percent=".5"
+        app:layout_constraintTop_toBottomOf="@id/detail_imageView"
+        app:layout_constraintStart_toStartOf="parent"
+        android:text="November 30, 2026" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintWidth_default="percent"
+        app:layout_constraintWidth_percent=".5"
+        app:layout_constraintTop_toBottomOf="@id/detail_imageView"
+        app:layout_constraintStart_toEndOf="@id/detail_tv_date"
+        android:textAlignment="textEnd"
+        tools:text="@tools:sample/cities"
+        android:text="Ottawa, ON, CA" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/detail_tv_date"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="6dp"
+        tools:text="@tools:sample/lorem/random"
+        android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+        />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

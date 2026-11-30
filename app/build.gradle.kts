@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     // For Navigation (type safety)
     kotlin("plugin.serialization") version "2.0.21"
+    id("androidx.navigation.safeargs")
 }
 
 android {

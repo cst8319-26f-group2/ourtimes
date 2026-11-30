@@ -15,6 +15,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.grouptwo.ourtimes.databinding.FragmentGalleryBinding;
@@ -97,9 +99,10 @@ public class GalleryFragment extends Fragment {
         Toast.makeText(this.requireContext(), "Open EditFragment when completed. Create", Toast.LENGTH_SHORT).show();
     }
 
-    // REQUIRES TASK 2: EDITFRAGMENT
+    // TODO: WIP
     private void navigateToEditMemory(MemoryGalleryItem item) {
-        Toast.makeText(this.requireContext(), "Open EditFragment when completed. Memory ID: " + item.memory.id, Toast.LENGTH_SHORT).show();
+        NavController navController = Navigation.findNavController(binding.getRoot());
+        navController.navigate(GalleryFragmentDirections.actionGalleryFragmentToDetailFragment(item.memory.id));
     }
 
     @Override
