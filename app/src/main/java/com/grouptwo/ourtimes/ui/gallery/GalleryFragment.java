@@ -27,6 +27,7 @@ public class GalleryFragment extends Fragment {
     private FragmentGalleryBinding binding;
     private MemoryGridAdapter adapter;
     private MemoryViewModel viewModel;
+    private NavController navController;
 
     @Nullable
     @Override
@@ -38,6 +39,8 @@ public class GalleryFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        navController = Navigation.findNavController(binding.getRoot());
 
         this.adjustView(view);
         this.setupRecyclerView();
@@ -94,20 +97,19 @@ public class GalleryFragment extends Fragment {
         });
     }
 
-    // REQUIRES TASK 2: EDITFRAGMENT
+    // todo REQUIRES TASK 2: EDITFRAGMENT
     private void navigateToCreateMemory() {
         Toast.makeText(this.requireContext(), "Open EditFragment when completed. Create", Toast.LENGTH_SHORT).show();
     }
 
-    // TODO: WIP
     private void navigateToEditMemory(MemoryGalleryItem item) {
-        NavController navController = Navigation.findNavController(binding.getRoot());
         navController.navigate(GalleryFragmentDirections.actionGalleryFragmentToDetailFragment(item.memory.id));
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        navController = null;
         binding = null;
     }
 

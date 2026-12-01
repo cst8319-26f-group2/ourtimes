@@ -51,4 +51,7 @@ public interface MemoryDao {
 
     @Query("SELECT COUNT(*) FROM memory")
     int count();
+
+    @Query("SELECT attachment_uri FROM memory WHERE id = :id")
+    String getAttachmentUriFromId(int id);
 }

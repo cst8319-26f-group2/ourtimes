@@ -9,8 +9,6 @@ import androidx.room.RoomDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.grouptwo.ourtimes.data.dao.MemoryDao;
-import com.grouptwo.ourtimes.data.entity.AttachmentEntity;
-import com.grouptwo.ourtimes.data.entity.MemoryAttachmentCrossRefEntity;
 import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 
 import java.util.concurrent.ExecutorService;
@@ -24,9 +22,9 @@ import java.util.concurrent.Executors;
  * https://developer.android.com/training/data-storage/room
  */
 @Database(
-        entities = {MemoryEntity.class, AttachmentEntity.class, MemoryAttachmentCrossRefEntity.class},
-        version = 1,
-        exportSchema = false)
+        entities = MemoryEntity.class,
+        version = 2
+)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static final String DATABASE_NAME = "ourtimes.db";
