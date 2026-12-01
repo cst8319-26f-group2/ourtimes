@@ -1,0 +1,35 @@
+@startuml
+
+hide circle
+skinparam linetype ortho
+
+title MemoryEntity (Room, SQLite)
+
+entity "memory" as memory {
+  * id : INTEGER <<PK>> <<autoGenerate>>
+  --
+  title : TEXT
+  description : TEXT
+  * rating : INTEGER
+  * timestamp : INTEGER
+  location : TEXT
+  attachment_uri : TEXT
+}
+
+note right of memory
+  Bullet points denote a non-nullable column
+
+  TEXT fields (Strings) are currently validated at runtime,
+  database-level nullability constraints haven't been implemented.
+
+  attachment_uri is known as attachmentUri in Java,
+  SQL name stated via @ColumnInfo
+
+  User and location features scrapped for time.
+
+  Support for multiple photos/attachments has also been scrapped for now
+  due to the complexity of table support in Android (Repo, DAO, ViewModel),
+  but this may be implemented in assignment 4.
+end note
+
+@enduml
