@@ -1,6 +1,7 @@
 package com.grouptwo.ourtimes.ui.detail;
 
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -61,6 +62,7 @@ public class DetailFragment extends Fragment {
         }
     }
 
+    // TODO: Optimize (sets all views whenever memory's LiveData is updated, but what if only one field is changed?)
     private void setViews(MemoryEntity memory) {
         binding.detailTvTitle.setText(memory.title);
         binding.detailTvDescription.setText(memory.description);
@@ -81,7 +83,15 @@ public class DetailFragment extends Fragment {
         SimpleDateFormat sdf = new SimpleDateFormat("MMM d, yyyy", Locale.getDefault());
         binding.detailTvDate.setText(sdf.format(new Date(memory.timestamp)));
 
-        // TODO: Set image
+        // TODO: Ensure 'null' URIs fall back to default image
+        try {
+            // TODO: Ensure URI is an image (get mime type)
+            Uri uri = Uri.parse(memory.attachmentUri);
+            binding.detailImageView.setImageURI(uri);
+        } catch (NullPointerException e) {
+            Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
+        }
+
     }
 
     @Override

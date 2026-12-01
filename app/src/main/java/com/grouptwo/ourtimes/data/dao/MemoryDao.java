@@ -52,6 +52,8 @@ public interface MemoryDao {
     @Query("SELECT COUNT(*) FROM memory")
     int count();
 
+    /** Get the memory's attachment URI if it exists.
+     * @return The URI as a String, or 'null' if there's no attachment. */
     @Query("SELECT attachment_uri FROM memory WHERE id = :id")
     String getAttachmentUriFromId(int id);
 }

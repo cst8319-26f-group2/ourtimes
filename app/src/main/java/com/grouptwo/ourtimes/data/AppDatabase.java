@@ -24,8 +24,7 @@ import java.util.concurrent.Executors;
  */
 @Database(
         entities = MemoryEntity.class,
-        version = 2
-)
+        version = 2)
 public abstract class AppDatabase extends RoomDatabase {
 
     public static final Migration MIGRATION_1_2 = new Migration(1,2) {
