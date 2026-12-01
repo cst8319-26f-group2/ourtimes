@@ -97,9 +97,9 @@ public class GalleryFragment extends Fragment {
         });
     }
 
-    // todo REQUIRES TASK 2: EDITFRAGMENT
     private void navigateToCreateMemory() {
-        Toast.makeText(this.requireContext(), "Open EditFragment when completed. Create", Toast.LENGTH_SHORT).show();
+        // '0' indicates a new memory to Room's auto ID generation
+        navController.navigate(GalleryFragmentDirections.actionGalleryFragmentToEditFragment(0));
     }
 
     private void navigateToEditMemory(MemoryGalleryItem item) {

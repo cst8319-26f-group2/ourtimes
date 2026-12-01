@@ -9,6 +9,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.DatePicker;
+import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,10 +17,12 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.grouptwo.ourtimes.R;
 import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 import com.grouptwo.ourtimes.databinding.FragmentEditBinding;
 import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;
 
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -30,8 +33,11 @@ import java.util.Locale;
 public class EditFragment extends Fragment {
     // For logcat
     private String TAG = "EditFragment";
+
     private FragmentEditBinding binding;
     private MemoryViewModel viewModel;
+
+    private MemoryEntity latestMemoryEntity;
 
     @Nullable
     @Override
@@ -51,7 +57,33 @@ public class EditFragment extends Fragment {
             exitFragment();
         }
         EditFragmentArgs args = EditFragmentArgs.fromBundle(getArguments());
-        viewModel.getMemory(args.getId()).observe(getViewLifecycleOwner(), this::setViews);
+        if (args.getId() == 0) {
+            // Adding a new memory
+            binding.editTvDate.setText(formatDate(System.currentTimeMillis()));
+        } else {
+            // Editing an existing memory
+            viewModel.getMemory(args.getId()).observe(getViewLifecycleOwner(), this::setViews);
+        }
+
+        binding.editBtnOverflow.setOnClickListener(v -> {
+            PopupMenu menu = new PopupMenu(requireContext(), v);
+            menu.getMenuInflater().inflate(R.menu.menu_edit, menu.getMenu());
+
+            menu.setOnMenuItemClickListener(item -> {
+                int id = item.getItemId();
+                if (id == R.id.action_edit_save) {
+                    saveChanges();
+                    exitFragment();
+                    return true;
+                } else if (id == R.id.action_edit_cancel) {
+                    exitFragment();
+                    return true;
+                }
+                return false;
+            });
+
+            menu.show();
+        });
 
         getParentFragmentManager().setFragmentResultListener("date_rk", getViewLifecycleOwner(),
                 ((requestKey, result) -> {
@@ -67,10 +99,65 @@ public class EditFragment extends Fragment {
 
     private void exitFragment() {
         try {
-            getActivity().getSupportFragmentManager().popBackStack();
+            getParentFragmentManager().popBackStack();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    // TODO: Enforce constraints (must have a title, description, etc)
+    private void saveChanges() {
+        String title = binding.editEtTitle.getText().toString();
+        String description = binding.editEtDescription.getText().toString();
+        String location = binding.editEtLocation.getText().toString();
+
+        int rating = (int) binding.editRating.getRating();
+        if (rating > 5) {
+            rating = 5;
+        } else if (0 > rating) {
+            rating = 0;
+        }
+
+        long timestamp = -1;
+        SimpleDateFormat sdf = new SimpleDateFormat("MMM d, yyyy", Locale.getDefault());
+        try {
+            Date date = sdf.parse(binding.editTvDate.getText().toString());
+            timestamp = date.getTime();
+        } catch (ParseException e) {
+            Log.e(TAG, "saveChanges: ParseException encountered while converting editTvDate string to epoch long.");
+        } catch (NullPointerException e) {
+            Log.e(TAG, "saveChanges: NullPointerException while getting timestamp from date.");
+        }
+
+        if (latestMemoryEntity != null) {
+            // Just in case it somehow changes in the middle of execution
+            MemoryEntity memory = latestMemoryEntity;
+
+            if (title.isBlank())
+                title = memory.title;
+            if (description.isBlank())
+                description = memory.description;
+            if (location.isBlank())
+                location = memory.location;
+            if (timestamp == -1)
+                timestamp = memory.timestamp;
+        } else {
+            // New memory but constraints aren't yet implemented (out of time), temporary
+            if (title.isBlank())
+                title = "Untitled";
+            if (description.isBlank())
+                description = "Description";
+            if (location.isBlank())
+                location = "Location";
+            if (timestamp == -1)
+                // TODO untested, would be better to get 00/00/00 date
+                timestamp = System.currentTimeMillis();
+        }
+
+        // TODO: Attachment
+
+        MemoryEntity memory = new MemoryEntity(title, description, rating, timestamp, location);
+        viewModel.save(memory);
     }
 
     private String formatDate(Long epochTimestamp) {
@@ -79,6 +166,8 @@ public class EditFragment extends Fragment {
     }
 
     private void setViews(MemoryEntity memory) {
+        latestMemoryEntity = memory;
+
         binding.editEtTitle.setHint(memory.title);
         binding.editEtDescription.setHint(memory.description);
         binding.editEtLocation.setHint(memory.location);
