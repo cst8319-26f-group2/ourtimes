@@ -99,7 +99,6 @@ public class MemoryRepository {
         });
     }
 
-    // TODO: also remove the memory's rows in memory_attachments once attachments are implemented
     public void delete(@NonNull MemoryEntity memory, @Nullable Callback callback) {
         executor.execute(() -> {
             try {
@@ -108,6 +107,18 @@ public class MemoryRepository {
             } catch (Exception e) {
                 Log.e(TAG, "Delete failed", e);
                 deliver(callback, false, memory.id, "Couldn't delete the memory. Please try again.");
+            }
+        });
+    }
+
+    public void deleteById(int memoryId, @Nullable Callback callback) {
+        executor.execute(() -> {
+            try {
+                boolean deleted = memoryDao.deleteById(memoryId) > 0;
+                deliver(callback, deleted, memoryId, deleted ? null : "This memory no longer exists.");
+            } catch (Exception e) {
+                Log.e(TAG, "Delete failed", e);
+                deliver(callback, false, memoryId, "Couldn't delete the memory. Please try again.");
             }
         });
     }

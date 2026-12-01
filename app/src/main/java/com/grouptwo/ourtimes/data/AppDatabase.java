@@ -6,11 +6,10 @@ import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.grouptwo.ourtimes.data.dao.MemoryDao;
-import com.grouptwo.ourtimes.data.entity.AttachmentEntity;
-import com.grouptwo.ourtimes.data.entity.MemoryAttachmentCrossRefEntity;
 import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 
 import java.util.concurrent.ExecutorService;
@@ -24,10 +23,19 @@ import java.util.concurrent.Executors;
  * https://developer.android.com/training/data-storage/room
  */
 @Database(
-        entities = {MemoryEntity.class, AttachmentEntity.class, MemoryAttachmentCrossRefEntity.class},
-        version = 1,
-        exportSchema = false)
+        entities = MemoryEntity.class,
+        version = 2)
 public abstract class AppDatabase extends RoomDatabase {
+
+    public static final Migration MIGRATION_1_2 = new Migration(1,2) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("DROP TABLE IF EXISTS memory_attachments");
+            db.execSQL("DROP TABLE IF EXISTS attachment");
+
+            db.execSQL("ALTER TABLE memory ADD COLUMN attachment_uri TEXT");
+        }
+    };
 
     private static final String DATABASE_NAME = "ourtimes.db";
 
@@ -50,6 +58,7 @@ public abstract class AppDatabase extends RoomDatabase {
             synchronized (AppDatabase.class) {
                 if (instance == null) {
                     instance = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, DATABASE_NAME)
+                            .addMigrations(MIGRATION_1_2)
                             .addCallback(seedCallback)
                             .build();
                 }

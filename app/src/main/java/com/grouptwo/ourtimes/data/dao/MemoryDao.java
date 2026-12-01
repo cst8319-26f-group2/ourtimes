@@ -38,6 +38,9 @@ public interface MemoryDao {
     @Delete
     int delete(MemoryEntity memory);
 
+    @Query("DELETE FROM memory WHERE id = :id")
+    int deleteById(int id);
+
     /** Default gallery order: newest memory first. */
     @Query("SELECT * FROM memory ORDER BY timestamp DESC")
     LiveData<List<MemoryEntity>> getAllMemories();
@@ -51,4 +54,9 @@ public interface MemoryDao {
 
     @Query("SELECT COUNT(*) FROM memory")
     int count();
+
+    /** Get the memory's attachment URI if it exists.
+     * @return The URI as a String, or 'null' if there's no attachment. */
+    @Query("SELECT attachment_uri FROM memory WHERE id = :id")
+    String getAttachmentUriFromId(int id);
 }

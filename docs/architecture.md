@@ -40,7 +40,6 @@ component as implemented, in progress, or deferred to Assignment 4.
 
 | Change | Reason |
 |---|---|
-| `Photo` table replaced by `AttachmentEntity` + `MemoryAttachmentCrossRefEntity` (many-to-many) | More future-proof: the same attachment model can later support video or audio, and one file can belong to several memories |
 | `Location` table folded into a `location` text field on `MemoryEntity` | A separate table added joins without benefit for the MVP. It may return in A4 if we group coordinates into places for filtering |
 | `User` table and Jetpack Credential Manager deferred | Credential Manager needs API 34, but our minSdk is 24 so more devices can run the app. A single-device local app does not need accounts yet |
 | `MemoryValidator` and a background executor added | Gives one place to enforce business rules and keeps database work off the UI thread |
