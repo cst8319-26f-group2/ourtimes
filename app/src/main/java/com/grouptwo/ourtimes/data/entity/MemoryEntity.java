@@ -46,4 +46,42 @@ public class MemoryEntity {
         this.timestamp = timestamp;
         this.location = location;
     }
+
+    // Constructor for updating existing memory
+    @Ignore
+    public MemoryEntity(
+            int id,
+            @NonNull String title,
+            @NonNull String description,
+            int rating,
+            long timestamp,
+            @NonNull String location,
+            String attachmentUri
+    ) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.rating = rating;
+        this.timestamp = timestamp;
+        this.location = location;
+        this.attachmentUri = attachmentUri;
+    }
+
+    // Constructor for adding new memory
+    @Ignore
+    public MemoryEntity(
+            @NonNull String title,
+            @NonNull String description,
+            int rating,
+            long timestamp,
+            @NonNull String location,
+            String attachmentUri
+    ) {
+        this.title = title;
+        this.description = description;
+        this.rating = rating;
+        this.timestamp = timestamp;
+        this.location = location;
+        this.attachmentUri = attachmentUri;
+    }
 }

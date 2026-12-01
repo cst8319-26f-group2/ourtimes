@@ -133,14 +133,15 @@ public class EditFragment extends Fragment {
             // Just in case it somehow changes in the middle of execution
             MemoryEntity memory = latestMemoryEntity;
 
-            if (title.isBlank())
+            if (title.isBlank()) {
                 title = memory.title;
-            if (description.isBlank())
+            } if (description.isBlank()) {
                 description = memory.description;
-            if (location.isBlank())
+            } if (location.isBlank()) {
                 location = memory.location;
-            if (timestamp == -1)
+            } if (timestamp == -1) {
                 timestamp = memory.timestamp;
+            }
         } else {
             // New memory but constraints aren't yet implemented (out of time), temporary
             if (title.isBlank())
@@ -156,7 +157,12 @@ public class EditFragment extends Fragment {
 
         // TODO: Attachment
 
-        MemoryEntity memory = new MemoryEntity(title, description, rating, timestamp, location);
+        MemoryEntity memory;
+        if (latestMemoryEntity == null) {
+            memory = new MemoryEntity(title, description, rating, timestamp, location, null);
+        } else {
+            memory = new MemoryEntity(latestMemoryEntity.id, title, description, rating, timestamp, location, null);
+        }
         viewModel.save(memory);
     }
 
