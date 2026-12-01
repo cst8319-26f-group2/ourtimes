@@ -7,12 +7,16 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
+import com.grouptwo.ourtimes.R;
 import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 import com.grouptwo.ourtimes.databinding.FragmentDetailBinding;
 import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;
@@ -21,18 +25,14 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+// TODO: Create base Fragment for DetailFragment and EditFragment to inherit from
 public class DetailFragment extends Fragment {
     // For logcat
     private String TAG = "DetailFragment";
 
     private FragmentDetailBinding binding;
     private MemoryViewModel viewModel;
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
-    }
+    private NavController navController;
 
     @Nullable
     @Override
@@ -44,12 +44,37 @@ public class DetailFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        Log.d(TAG, "ViewCreated");
+
+        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
+
+        navController = Navigation.findNavController(binding.getRoot());
+
         if (getArguments() == null || getArguments().isEmpty()) {
             Log.e(TAG, "Args == null OR empty");
             exitFragment();
         }
         DetailFragmentArgs args = DetailFragmentArgs.fromBundle(getArguments());
         viewModel.getMemory(args.getId()).observe(getViewLifecycleOwner(), this::setViews);
+
+        binding.detailBtnOverflow.setOnClickListener(v -> {
+            PopupMenu menu = new PopupMenu(requireContext(), v);
+            menu.getMenuInflater().inflate(R.menu.menu_detail, menu.getMenu());
+
+            menu.setOnMenuItemClickListener(item -> {
+                int id = item.getItemId();
+                if (id == R.id.action_detail_edit) {
+                    navController.navigate(DetailFragmentDirections.actionDetailFragmentToEditFragment(args.getId()));
+                    return true;
+                } else if (id == R.id.action_detail_delete) {
+                    // TODO
+                    return true;
+                }
+                return false;
+            });
+
+            menu.show();
+        });
     }
 
     private void exitFragment() {
@@ -68,7 +93,6 @@ public class DetailFragment extends Fragment {
         binding.detailTvDescription.setText(memory.description);
         binding.detailTvLocation.setText(memory.location);
 
-        // TODO: Ensure values are capped elsewhere (0/null to 5)
         int rating = memory.rating;
         if (rating > 0) {
             if (rating > 5) {
@@ -97,12 +121,9 @@ public class DetailFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        binding = null;
-    }
-
-    @Override
-    public void onStop() {
-        super.onStop();
+        Log.d(TAG, "onDestroyView");
         viewModel = null;
+        navController = null;
+        binding = null;
     }
 }

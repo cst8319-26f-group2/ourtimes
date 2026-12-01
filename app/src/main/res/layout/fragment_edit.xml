@@ -1,72 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- TODO: Implement scrollability if needed -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_margin="6dp">
+    android:layout_margin="6dp"
+    tools:context=".ui.edit.EditFragment">
 
-    <TextView
-        android:id="@+id/detail_tv_title"
+    <EditText
+        android:id="@+id/edit_et_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/edit_btn_overflow"
         android:layout_marginEnd="6dp"
         tools:text="Title Example" />
 
     <RatingBar
-        android:id="@+id/detail_rating"
-        style="@style/Widget.AppCompat.RatingBar.Small"
+        android:id="@+id/edit_rating"
+        style="@style/Widget.AppCompat.RatingBar.Indicator"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/detail_tv_title"
+        app:layout_constraintTop_toBottomOf="@id/edit_et_title"
         app:layout_constraintStart_toStartOf="parent"
-        android:numStars="5" />
+        android:numStars="5"
+        android:isIndicator="false"
+        android:stepSize="1" />
+
+    <ImageButton
+        android:id="@+id/edit_btn_overflow"
+        android:layout_width="48dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/edit_rating"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/baseline_more_vert_24"
+        android:contentDescription="Menu button" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/edit_guideline_image"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.5" />
 
     <ImageView
-        android:id="@+id/detail_imageView"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
+        android:id="@+id/edit_imageView"
         android:importantForAccessibility="no"
-        app:layout_constraintTop_toBottomOf="@id/detail_rating"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constrainedHeight="true"
+        app:layout_constraintTop_toBottomOf="@id/edit_rating"
+        app:layout_constraintBottom_toBottomOf="@id/edit_guideline_image"
         app:layout_constraintStart_toStartOf="parent"
         android:paddingVertical="6dp"
         android:adjustViewBounds="true"
         android:scaleType="fitCenter"
-        tools:srcCompat="@tools:sample/backgrounds/scenic" />
+        android:src="@drawable/placeholder" />
 
     <TextView
-        android:id="@+id/detail_tv_date"
+        android:id="@+id/edit_tv_date"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         app:layout_constraintWidth_default="percent"
         app:layout_constraintWidth_percent=".5"
-        app:layout_constraintTop_toBottomOf="@id/detail_imageView"
+        app:layout_constraintTop_toBottomOf="@id/edit_imageView"
+        app:layout_constraintBottom_toBottomOf="@id/edit_et_location"
         app:layout_constraintStart_toStartOf="parent"
+        android:gravity="center_vertical"
         tools:text="November 30, 2026" />
 
-    <TextView
+    <EditText
+        android:id="@+id/edit_et_location"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintWidth_default="percent"
         app:layout_constraintWidth_percent=".5"
-        app:layout_constraintTop_toBottomOf="@id/detail_imageView"
-        app:layout_constraintStart_toEndOf="@id/detail_tv_date"
+        app:layout_constraintTop_toBottomOf="@id/edit_imageView"
+        app:layout_constraintStart_toEndOf="@id/edit_tv_date"
         android:textAlignment="textEnd"
         tools:text="@tools:sample/cities" />
 
-    <TextView
+    <EditText
+        android:id="@+id/edit_et_description"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/detail_tv_date"
+        app:layout_constraintTop_toBottomOf="@id/edit_et_location"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         android:layout_marginTop="6dp"
-        tools:text="@tools:sample/lorem/random"
-        />
-
-
+        android:gravity="top"
+        tools:text="@tools:sample/lorem/random" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
