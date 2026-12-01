@@ -24,6 +24,7 @@ public class MemoryGalleryItem {
     }
 
     // Placeholder icons cycled by id until real photo attachments are loaded (keeps the grid varied)
+    // TODO: Update once adding/updated is verified working
     private static final int[] PLACEHOLDER_ICONS = {
             android.R.drawable.ic_menu_camera,
             android.R.drawable.ic_menu_gallery,

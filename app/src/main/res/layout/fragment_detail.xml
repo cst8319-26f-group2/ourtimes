@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- TODO: Implement scrollability if needed -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -39,18 +40,26 @@
         app:iconPadding="0dp"
         app:iconGravity="textStart" />
 
-    <!-- TODO: Replace stock photo with grey rectangle? (no image placeholder) -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/detail_guideline_image"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.5" />
+
     <ImageView
         android:id="@+id/detail_imageView"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
         android:importantForAccessibility="no"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constrainedHeight="true"
         app:layout_constraintTop_toBottomOf="@id/detail_rating"
+        app:layout_constraintBottom_toBottomOf="@id/detail_guideline_image"
         app:layout_constraintStart_toStartOf="parent"
         android:paddingVertical="6dp"
         android:adjustViewBounds="true"
         android:scaleType="fitCenter"
-        android:src="@drawable/museora_pups_10547408_1920" />
+        android:src="@drawable/placeholder" />
 
     <TextView
         android:id="@+id/detail_tv_date"
