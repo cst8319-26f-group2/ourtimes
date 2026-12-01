@@ -82,4 +82,12 @@ public class MemoryViewModel extends AndroidViewModel {
             }
         });
     }
+
+    public void deleteById(int memoryId) {
+        repository.deleteById(memoryId, (success, id, error) -> {
+            if (!success) {
+                errorMessage.setValue(error);
+            }
+        });
+    }
 }

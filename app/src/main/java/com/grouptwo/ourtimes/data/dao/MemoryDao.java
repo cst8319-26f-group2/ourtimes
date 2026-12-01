@@ -38,6 +38,9 @@ public interface MemoryDao {
     @Delete
     int delete(MemoryEntity memory);
 
+    @Query("DELETE FROM memory WHERE id = :id")
+    int deleteById(int id);
+
     /** Default gallery order: newest memory first. */
     @Query("SELECT * FROM memory ORDER BY timestamp DESC")
     LiveData<List<MemoryEntity>> getAllMemories();

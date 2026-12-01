@@ -67,7 +67,12 @@ public class DetailFragment extends Fragment {
                     navController.navigate(DetailFragmentDirections.actionDetailFragmentToEditFragment(args.getId()));
                     return true;
                 } else if (id == R.id.action_detail_delete) {
-                    // TODO
+                    int memoryId = args.getId();
+                    // Stop observing data (prevents a crash)
+                    viewModel.getMemory(memoryId).removeObservers(getViewLifecycleOwner());
+                    viewModel.deleteById(memoryId);
+                    exitFragment();
+                    // Still returns after exitFragment is called
                     return true;
                 }
                 return false;
@@ -80,7 +85,7 @@ public class DetailFragment extends Fragment {
     private void exitFragment() {
         try {
             // Popping exits/stops this Fragment as it's at the top of the stack.
-            getActivity().getSupportFragmentManager().popBackStack();
+            getParentFragmentManager().popBackStack();
         } catch (Exception e) {
             // TODO: Throw? Or something 'friendlier'? Determine severity of activity/FragmentManager being null
             throw new RuntimeException(e);
