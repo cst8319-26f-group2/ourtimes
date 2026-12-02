@@ -15,8 +15,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.grouptwo.ourtimes.Constants;
 import com.grouptwo.ourtimes.R;
 import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 import com.grouptwo.ourtimes.databinding.FragmentEditBinding;
@@ -28,8 +30,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-// TODO: Create base Fragment for DetailFragment and EditFragment to inherit from
-//  also, see DetailFragment for bulk of improvement notes
+// See DetailFragment for bulk of improvement notes
 public class EditFragment extends Fragment {
     // For logcat
     private String TAG = "EditFragment";
@@ -97,12 +98,11 @@ public class EditFragment extends Fragment {
                 }));
     }
 
-    private void exitFragment() {
-        try {
-            getParentFragmentManager().popBackStack();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        viewModel = null;
+        binding = null;
     }
 
     // TODO: Enforce constraints (must have a title, description, etc)
@@ -119,7 +119,7 @@ public class EditFragment extends Fragment {
         }
 
         long timestamp = -1;
-        SimpleDateFormat sdf = new SimpleDateFormat("MMM d, yyyy", Locale.getDefault());
+        SimpleDateFormat sdf = new SimpleDateFormat(Constants.DATE_FMT, Locale.getDefault());
         try {
             Date date = sdf.parse(binding.editTvDate.getText().toString());
             timestamp = date.getTime();
@@ -166,11 +166,6 @@ public class EditFragment extends Fragment {
         viewModel.save(memory);
     }
 
-    private String formatDate(Long epochTimestamp) {
-        SimpleDateFormat sdf = new SimpleDateFormat("MMM d, yyyy", Locale.getDefault());
-        return sdf.format(new Date(epochTimestamp));
-    }
-
     private void setViews(MemoryEntity memory) {
         latestMemoryEntity = memory;
 
@@ -203,6 +198,24 @@ public class EditFragment extends Fragment {
         }
     }
 
+    private void exitFragment() {
+        FragmentManager fm = getParentFragmentManager();
+        /* Popping the back stack will raise an exception if the FM's state is saved.
+         *  I haven't encountered this in manual testing,
+         *  so a warning rather than throwing said exception
+         *  may allow the app to continue functioning normally. */
+        if (fm.isStateSaved()) {
+            return;
+        }
+        // Popping exits/stops this Fragment as it's at the top of the stack.
+        getParentFragmentManager().popBackStack();
+    }
+
+    private String formatDate(Long epochTimestamp) {
+        SimpleDateFormat sdf = new SimpleDateFormat(Constants.DATE_FMT, Locale.getDefault());
+        return sdf.format(new Date(epochTimestamp));
+    }
+
     public static class DatePickerFragment extends DialogFragment implements DatePickerDialog.OnDateSetListener {
         private final long epochTimestamp;
         DatePickerFragment(long epochTimestamp) {
@@ -213,6 +226,7 @@ public class EditFragment extends Fragment {
         @Override
         public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
             final Calendar c = Calendar.getInstance();
+            // Auto-select the memory's existing date
             c.setTimeInMillis(epochTimestamp);
             return new DatePickerDialog(requireContext(), this,
                     c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
@@ -227,12 +241,5 @@ public class EditFragment extends Fragment {
             result.putInt("dayOfMonth", dayOfMonth);
             getParentFragmentManager().setFragmentResult("date_rk", result);
         }
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        viewModel = null;
-        binding = null;
     }
 }

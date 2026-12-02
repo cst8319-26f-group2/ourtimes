@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.grouptwo.ourtimes.Constants;
 import com.grouptwo.ourtimes.databinding.ItemMemoryGridBinding;
 import com.grouptwo.ourtimes.ui.gallery.MemoryGalleryItem;
 
@@ -23,7 +24,7 @@ public class MemoryGridAdapter extends RecyclerView.Adapter<MemoryViewHolder> {
         this.listener = listener;
 
         this.items = new ArrayList<>();
-        this.dateFormat = new SimpleDateFormat("MMM d, yyyy", Locale.getDefault());
+        this.dateFormat = new SimpleDateFormat(Constants.DATE_FMT, Locale.getDefault());
     }
 
     public void setItems(List<MemoryGalleryItem> items) {

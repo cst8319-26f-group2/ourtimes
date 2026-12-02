@@ -3,6 +3,7 @@ package com.grouptwo.ourtimes.ui.detail;
 
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,10 +13,12 @@ import android.widget.PopupMenu;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
+import com.grouptwo.ourtimes.Constants;
 import com.grouptwo.ourtimes.R;
 import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 import com.grouptwo.ourtimes.databinding.FragmentDetailBinding;
@@ -25,7 +28,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-// TODO: Create base Fragment for DetailFragment and EditFragment to inherit from
 public class DetailFragment extends Fragment {
     // For logcat
     private String TAG = "DetailFragment";
@@ -44,7 +46,6 @@ public class DetailFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        Log.d(TAG, "ViewCreated");
 
         viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
 
@@ -82,35 +83,43 @@ public class DetailFragment extends Fragment {
         });
     }
 
-    private void exitFragment() {
-        try {
-            // Popping exits/stops this Fragment as it's at the top of the stack.
-            getParentFragmentManager().popBackStack();
-        } catch (Exception e) {
-            // TODO: Throw? Or something 'friendlier'? Determine severity of activity/FragmentManager being null
-            throw new RuntimeException(e);
-        }
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        Log.d(TAG, "onDestroyView");
+        viewModel = null;
+        navController = null;
+        binding = null;
     }
 
-    // TODO: Optimize (sets all views whenever memory's LiveData is updated, but what if only one field is changed?)
     private void setViews(MemoryEntity memory) {
-        binding.detailTvTitle.setText(memory.title);
-        binding.detailTvDescription.setText(memory.description);
-        binding.detailTvLocation.setText(memory.location);
+        if (!TextUtils.equals(binding.detailTvTitle.getText(), memory.title)) {
+            binding.detailTvTitle.setText(memory.title);
+        }
+        if (!TextUtils.equals(binding.detailTvDescription.getText(), memory.description)) {
+            binding.detailTvDescription.setText(memory.description);
+        }
+        if (!TextUtils.equals(binding.detailTvLocation.getText(), memory.location)) {
+            binding.detailTvLocation.setText(memory.location);
+        }
 
-        int rating = memory.rating;
-        if (rating > 0) {
-            if (rating > 5) {
-                Log.w(TAG, "unexpected rating of '" + rating +"', capping to 5.");
-                binding.detailRating.setRating(5);
-            } else {
-                binding.detailRating.setRating(rating);
+        if (binding.detailRating.getRating() != memory.rating) {
+            int rating = memory.rating;
+            if (rating > 0) {
+                if (rating > 5) {
+                    Log.w(TAG, "unexpected rating of '" + rating +"', capping to 5.");
+                    binding.detailRating.setRating(5);
+                } else {
+                    binding.detailRating.setRating(rating);
+                }
             }
         }
 
-        // TODO: Move date conversion code into separate class? Maybe cache formatted dates for the ViewModel?
-        SimpleDateFormat sdf = new SimpleDateFormat("MMM d, yyyy", Locale.getDefault());
-        binding.detailTvDate.setText(sdf.format(new Date(memory.timestamp)));
+        // TODO: Consider caching formatted dates in ViewModel
+        String date = formatDate(memory.timestamp);
+        if (!TextUtils.equals(binding.detailTvDate.getText(), date)) {
+            binding.detailTvDate.setText(date);
+        }
 
         // TODO: Ensure 'null' URIs fall back to default image
         try {
@@ -120,15 +129,23 @@ public class DetailFragment extends Fragment {
         } catch (NullPointerException e) {
             Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
         }
-
     }
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        Log.d(TAG, "onDestroyView");
-        viewModel = null;
-        navController = null;
-        binding = null;
+    private void exitFragment() {
+        FragmentManager fm = getParentFragmentManager();
+        /* Popping the back stack will raise an exception if the FM's state is saved.
+         *  I haven't encountered this in manual testing,
+         *  so a warning rather than throwing said exception
+         *  may allow the app to continue functioning normally. */
+        if (fm.isStateSaved()) {
+            return;
+        }
+        // Popping exits/stops this Fragment as it's at the top of the stack.
+        getParentFragmentManager().popBackStack();
+    }
+
+    private String formatDate(Long epochTimestamp) {
+        SimpleDateFormat sdf = new SimpleDateFormat(Constants.DATE_FMT, Locale.getDefault());
+        return sdf.format(new Date(epochTimestamp));
     }
 }
