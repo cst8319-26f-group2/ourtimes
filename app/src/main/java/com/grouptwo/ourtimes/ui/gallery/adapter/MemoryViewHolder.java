@@ -38,7 +38,7 @@ public class MemoryViewHolder extends RecyclerView.ViewHolder {
             binding.tvMemoryMeta.setText(formattedDate);
         }
 
-        binding.tvMemoryRating.setText(String.format(Locale.getDefault(), "Rating: %d★", item.memory.rating));
+        binding.memoryRating.setRating(item.memory.rating);
 
         binding.getRoot().setOnClickListener(v -> {
             if (listener != null) {

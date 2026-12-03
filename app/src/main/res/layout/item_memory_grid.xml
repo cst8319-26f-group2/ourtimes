@@ -54,15 +54,16 @@
                 android:textColor="#5C6470"
                 android:textSize="12sp" />
 
-            <TextView
-                android:id="@+id/tv_memory_rating"
+            <RatingBar
+                android:id="@+id/memory_rating"
+                style="@style/Widget.AppCompat.RatingBar.Small"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                tools:text="Rating: 5★"
-                android:textColor="#D97706"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:numStars="5"
+                android:isIndicator="true"
+                android:progressTint="#D97706"
+                tools:rating="4" />
 
         </LinearLayout>
     </LinearLayout>
