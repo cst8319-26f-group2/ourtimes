@@ -7,18 +7,32 @@
     android:background="#F7F9FC"
     tools:context=".ui.gallery.GalleryFragment">
 
-    <TextView
+    <!-- TODO: Adjust styling, maybe wording -->
+    <LinearLayout
         android:id="@+id/banner_no_perms"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        android:padding="6dp"
         android:visibility="gone"
         tools:visibility="visible"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        app:layout_constraintTop_toTopOf="parent"
-        android:text="PLACEHOLDER"
-        android:background="@color/design_default_color_error"
-        android:textColor="@color/white"
-        android:textAlignment="center"
-        android:gravity="center" />
+        android:orientation="horizontal"
+        android:background="@color/design_default_color_error">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Image access was not granted.\nYou won't be able to view existing images or add new ones."
+            android:textColor="@color/white"
+            android:layout_gravity="center" />
+        <Button
+            android:id="@+id/btn_permission_settings"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.5"
+            android:layout_gravity="center"
+            android:text="Go to Settings" />
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_memories_grid"
