@@ -32,8 +32,8 @@ public class GalleryFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        this.binding = FragmentGalleryBinding.inflate(inflater, container, false);
-        return this.binding.getRoot();
+        binding = FragmentGalleryBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
@@ -42,24 +42,24 @@ public class GalleryFragment extends Fragment {
 
         navController = Navigation.findNavController(binding.getRoot());
 
-        this.adjustView(view);
-        this.setupRecyclerView();
-        this.setupNavigationHooks();
-        this.observeMemories();
+        adjustView(view);
+        setupRecyclerView();
+        setupNavigationHooks();
+        observeMemories();
     }
 
     private void adjustView(@NonNull View view) {
-        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(this.requireActivity().getWindow(), view);
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(requireActivity().getWindow(), view);
         insetsController.setAppearanceLightStatusBars(true);
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, windowInsets) -> {
             Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
 
-            int basePadding = this.dpToPx(6);
-            binding.rvMemoriesGrid.setPadding(insets.left + basePadding, insets.top + basePadding, insets.right + basePadding, insets.bottom + this.dpToPx(88));
+            int basePadding = dpToPx(6);
+            binding.rvMemoriesGrid.setPadding(insets.left + basePadding, insets.top + basePadding, insets.right + basePadding, insets.bottom + dpToPx(88));
 
             ViewGroup.MarginLayoutParams fabParams = (ViewGroup.MarginLayoutParams) binding.fabAddMemory.getLayoutParams();
-            int baseMargin = this.dpToPx(20);
+            int baseMargin = dpToPx(20);
 
             fabParams.bottomMargin = insets.bottom + baseMargin;
             fabParams.rightMargin = insets.right + baseMargin;
@@ -70,29 +70,29 @@ public class GalleryFragment extends Fragment {
     }
 
     private void setupRecyclerView() {
-        this.binding.rvMemoriesGrid.setLayoutManager(new GridLayoutManager(this.requireContext(), 2));
-        this.adapter = new MemoryGridAdapter(this::navigateToEditMemory);
+        binding.rvMemoriesGrid.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        adapter = new MemoryGridAdapter(this::navigateToEditMemory);
 
-        this.binding.rvMemoriesGrid.setAdapter(adapter);
+        binding.rvMemoriesGrid.setAdapter(adapter);
     }
 
     private void setupNavigationHooks() {
-        this.binding.fabAddMemory.setOnClickListener(click -> this.navigateToCreateMemory());
+        binding.fabAddMemory.setOnClickListener(click -> navigateToCreateMemory());
     }
 
     // Memories come from Room through the ViewModel. LiveData re-emits whenever the table changes,
     // so the grid refreshes by itself after a memory is added, edited or deleted.
     private void observeMemories() {
         // Activity-scoped so the Edit screen can share the same ViewModel instance
-        this.viewModel = new ViewModelProvider(this.requireActivity()).get(MemoryViewModel.class);
+        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
 
-        this.viewModel.getAllMemories().observe(this.getViewLifecycleOwner(),
-                memories -> this.adapter.setItems(MemoryGalleryItem.fromEntities(memories)));
+        viewModel.getAllMemories().observe(getViewLifecycleOwner(),
+                memories -> adapter.setItems(MemoryGalleryItem.fromEntities(memories)));
 
-        this.viewModel.getErrorMessage().observe(this.getViewLifecycleOwner(), message -> {
+        viewModel.getErrorMessage().observe(getViewLifecycleOwner(), message -> {
             if (message != null) {
-                Toast.makeText(this.requireContext(), message, Toast.LENGTH_LONG).show();
-                this.viewModel.clearError();
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                viewModel.clearError();
             }
         });
     }
@@ -114,6 +114,6 @@ public class GalleryFragment extends Fragment {
     }
 
     private int dpToPx(int dp) {
-        return Math.round(dp * this.getResources().getDisplayMetrics().density);
+        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 }
