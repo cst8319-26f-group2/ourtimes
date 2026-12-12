@@ -11,11 +11,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
@@ -46,32 +41,10 @@ public class GalleryFragment extends Fragment {
 
         navController = Navigation.findNavController(binding.getRoot());
 
-        adjustView(view);
         setupBanner();
         setupRecyclerView();
         setupNavigationHooks();
         observeMemories();
-    }
-
-    private void adjustView(@NonNull View view) {
-        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(requireActivity().getWindow(), view);
-        insetsController.setAppearanceLightStatusBars(true);
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, windowInsets) -> {
-            Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-
-            int basePadding = dpToPx(6);
-            binding.rvMemoriesGrid.setPadding(insets.left + basePadding, insets.top + basePadding, insets.right + basePadding, insets.bottom + dpToPx(88));
-
-            ViewGroup.MarginLayoutParams fabParams = (ViewGroup.MarginLayoutParams) binding.fabAddMemory.getLayoutParams();
-            int baseMargin = dpToPx(20);
-
-            fabParams.bottomMargin = insets.bottom + baseMargin;
-            fabParams.rightMargin = insets.right + baseMargin;
-            binding.fabAddMemory.setLayoutParams(fabParams);
-
-            return windowInsets;
-        });
     }
 
     // "No permissions" banner (warning message, settings button)

@@ -20,7 +20,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Image access was not granted.\nYou won't be able to view existing images or add new ones."
+            android:text="Image access has not been granted.\nYou won't be able to view existing images or add new ones."
             android:textColor="@color/white"
             android:layout_gravity="center" />
         <Button

@@ -11,6 +11,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
@@ -49,6 +53,23 @@ public class MainActivity extends AppCompatActivity {
             String noHostFragmentError = "ERROR: nav_host_fragment is null";
             Toast.makeText(this, noHostFragmentError, Toast.LENGTH_LONG).show();
             finishAndRemoveTask();
+        }
+
+        // Android 15+ forces edge-to-edge; bit hacky, bit inelegant, but this code quickly manages that.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            // Make status bar use dark icons (they're effectively invisible without this code)
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                    .setAppearanceLightStatusBars(true);
+
+            // https://developer.android.com/develop/ui/views/layout/edge-to-edge#system-bars-insets
+            ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+                Insets bars = insets.getInsets(
+                        WindowInsetsCompat.Type.systemBars()
+                                | WindowInsetsCompat.Type.displayCutout()
+                );
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
         }
 
         // Check for image-reading permission, request if need be
