@@ -37,6 +37,19 @@ public final class MemoryValidator {
         if (memory.timestamp <= 0) {
             return "Date is required";
         }
+                // Validate optional memory description.
+        if (memory.description != null &&
+                memory.description.length() > MAX_DESCRIPTION_LENGTH) {
+            return "Description must be " +
+                    MAX_DESCRIPTION_LENGTH + " characters or fewer";
+        }
+
+        // Validate optional memory location.
+        if (memory.location != null &&
+                memory.location.length() > MAX_LOCATION_LENGTH) {
+            return "Location must be " +
+                    MAX_LOCATION_LENGTH + " characters or fewer";
+        }
         return null;
     }
 
