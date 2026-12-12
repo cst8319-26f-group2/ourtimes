@@ -26,6 +26,7 @@ public class GalleryFragment extends Fragment {
     private FragmentGalleryBinding binding;
     private MemoryGridAdapter adapter;
     private MemoryViewModel viewModel;
+    private PermissionViewModel permissionViewModel;
     private NavController navController;
 
     @Nullable
@@ -41,10 +42,24 @@ public class GalleryFragment extends Fragment {
 
         navController = Navigation.findNavController(binding.getRoot());
 
+        observePermission();
         setupBanner();
         setupRecyclerView();
         setupNavigationHooks();
         observeMemories();
+    }
+
+    private void observePermission() {
+        permissionViewModel = new ViewModelProvider(requireActivity()).get(PermissionViewModel.class);
+
+        permissionViewModel.isGranted().observe(getViewLifecycleOwner(), granted -> {
+            // Toggle permissions banner visibility
+            if (granted != null && granted) {
+                binding.bannerNoPerms.setVisibility(View.GONE);
+            } else {
+                binding.bannerNoPerms.setVisibility(View.VISIBLE);
+            }
+        });
     }
 
     // "No permissions" banner (warning message, settings button)
@@ -54,17 +69,6 @@ public class GalleryFragment extends Fragment {
         Uri uri = Uri.fromParts("package", requireContext().getPackageName(), null);
         intent.setData(uri);
         binding.btnPermissionSettings.setOnClickListener(v -> startActivity(intent));
-
-        // Toggle banner visibility depending on whether permissions were granted or not
-        new ViewModelProvider(requireActivity()).get(PermissionViewModel.class)
-                .isGranted()
-                .observe(getViewLifecycleOwner(), granted -> {
-                    if (granted != null && granted) {
-                        binding.bannerNoPerms.setVisibility(View.GONE);
-                    } else {
-                        binding.bannerNoPerms.setVisibility(View.VISIBLE);
-                    }
-                });
     }
 
     private void setupRecyclerView() {
@@ -109,9 +113,5 @@ public class GalleryFragment extends Fragment {
         super.onDestroyView();
         navController = null;
         binding = null;
-    }
-
-    private int dpToPx(int dp) {
-        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 }

@@ -27,11 +27,12 @@ public class MemoryViewHolder extends RecyclerView.ViewHolder {
     }
 
     public void bind(final MemoryGalleryItem item, final OnMemoryClickListener listener, SimpleDateFormat dateFormat) {
+        // TODO: Check if URI is accessible before calling setImageURI in order to prevent log spam
         if (item.memory.attachmentUri != null) {
             try {
                 binding.ivMemoryThumbnail.setImageURI(Uri.parse(item.memory.attachmentUri));
-            } catch (Exception e) {
-                Log.w(TAG, "bind: Unknown exception when parsing image URI");
+            } catch (SecurityException e) {
+                Log.w(TAG, "bind: SecurityException (cannot access uri at " + item.memory.attachmentUri + ")");
                 setThumbnailToPlaceholder();
             }
         } else {

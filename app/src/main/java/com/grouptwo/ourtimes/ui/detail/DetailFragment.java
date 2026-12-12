@@ -123,13 +123,6 @@ public class DetailFragment extends Fragment {
             binding.detailTvDate.setText(date);
         }
 
-        /*
-         * TODO:
-         *  If the user revokes permissions, all images are lost! Even if they re-enable permissions,
-         *  it seems that we can no longer access anything, even if the images still exist on the device.
-         *  "content://media/picker/0/com.android.providers.media.photopicker/media/36"
-         *   so maybe we need the file path instead?
-         */
         try {
             Uri uri = Uri.parse(memory.attachmentUri);
             binding.detailImageView.setImageURI(uri);
@@ -137,6 +130,7 @@ public class DetailFragment extends Fragment {
             Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
             setImageToPlaceholder();
         } catch (SecurityException e) {
+            // Works in Android 17 but not 7? ImageView exception raised but isn't bubbled up to try/catch block.
             Log.w(TAG, "We don't have permission to access uri: " + memory.attachmentUri);
             setImageToPlaceholder();
         }

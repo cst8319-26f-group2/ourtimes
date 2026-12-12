@@ -1,9 +1,12 @@
 package com.grouptwo.ourtimes.ui.gallery.adapter;
 
+import android.graphics.drawable.Drawable;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.grouptwo.ourtimes.Constants;
@@ -23,19 +26,19 @@ public class MemoryGridAdapter extends RecyclerView.Adapter<MemoryViewHolder> {
     public MemoryGridAdapter(OnMemoryClickListener listener) {
         this.listener = listener;
 
-        this.items = new ArrayList<>();
-        this.dateFormat = new SimpleDateFormat(Constants.DATE_FMT, Locale.getDefault());
+        items = new ArrayList<>();
+        dateFormat = new SimpleDateFormat(Constants.DATE_FMT, Locale.getDefault());
     }
 
     // TODO: If we have time consider optimizing (allow for partial updates rather than solely full clears/recreations)
-    public void setItems(List<MemoryGalleryItem> items) {
-        this.items.clear();
+    public void setItems(List<MemoryGalleryItem> newItems) {
+        items.clear();
 
-        if (items != null) {
-            this.items.addAll(items);
+        if (newItems != null) {
+            items.addAll(newItems);
         }
 
-        this.notifyDataSetChanged();
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -47,11 +50,11 @@ public class MemoryGridAdapter extends RecyclerView.Adapter<MemoryViewHolder> {
 
     @Override
     public void onBindViewHolder(@NonNull MemoryViewHolder holder, int position) {
-        holder.bind(this.items.get(position), this.listener, this.dateFormat);
+        holder.bind(items.get(position), listener, dateFormat);
     }
 
     @Override
     public int getItemCount() {
-        return this.items.size();
+        return items.size();
     }
 }

@@ -1,13 +1,16 @@
 package com.grouptwo.ourtimes.ui.edit;
 
 import android.Manifest;
+import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -18,7 +21,6 @@ import android.widget.PopupMenu;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -108,12 +110,24 @@ public class EditFragment extends Fragment {
         });
 
         // Image picker
-        ActivityResultLauncher<PickVisualMediaRequest> pickMedia = registerForActivityResult(
-                new ActivityResultContracts.PickVisualMedia(),
-                uri -> {
-                    if (uri != null) {
-                        chosenImageUri = uri.toString();
-                        binding.editImageView.setImageURI(uri);
+        ActivityResultLauncher<Intent> pickImage = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                        // ActivityResult -> Intent -> Uri
+                        Uri uri = result.getData().getData();
+                        if (uri != null) {
+                            if ("content".equals(uri.getScheme())) {
+                                // Ensure a MediaStore Uri, so that Uris remain valid even if
+                                //  permissions are revoked and re-granted.
+                                chosenImageUri = uriValidator(uri).toString();
+                                binding.editImageView.setImageURI(uri);
+                            } else {
+                                Toast.makeText(requireContext(),
+                                                "Could not persist non-standard Uri: " + uri,
+                                                Toast.LENGTH_LONG).show();
+                            }
+                        }
                     }
                 }
         );
@@ -122,11 +136,8 @@ public class EditFragment extends Fragment {
         binding.editImageView.setOnClickListener(v -> {
             if (ContextCompat.checkSelfPermission(requireContext(), permission)
                     == PackageManager.PERMISSION_GRANTED) {
-                // ImageOnly is a Kotlin object, must be referenced as .INSTANCE in Java
-                // TODO: Check what formats ImageView can render, only accept those
-                pickMedia.launch(new PickVisualMediaRequest.Builder()
-                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                        .build());
+                Intent i = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                pickImage.launch(i);
             } else {
                 Toast.makeText(requireContext(), "OurTimes doesn't have image reading permissions.", Toast.LENGTH_SHORT).show();
             }
@@ -217,8 +228,6 @@ public class EditFragment extends Fragment {
             Log.d(TAG, "saveChanges: chosenImage Uri (" + chosenImageUri + ") type check failed (NullPointerException)");
         }
 
-
-
         MemoryEntity memory;
         if (latestMemoryEntity == null) {
             // Adding memory
@@ -297,6 +306,28 @@ public class EditFragment extends Fragment {
         } else {
             Log.w(TAG, "setImageToPlaceholder: getDrawable returned null!");
         }
+    }
+
+    // Some devices with Play Services call upon Google Photos which has its own quirky Uri scheme.
+    //  It also runs into the same "missing image" problem on revoke/re-grant,
+    //  so this function converts these URIs into standard MediaStore URIs.
+    private Uri uriValidator(Uri uri) {
+        String authority = uri.getAuthority();
+        if (authority == null || !authority.startsWith("com.google.android.apps.photos.contentprovider")) {
+            // Uri is -presumably- standard
+            return uri;
+        }
+
+        for (String rawSegment : uri.getPathSegments()) {
+            String decodedSegment = Uri.decode(rawSegment);
+            if (decodedSegment.startsWith("content://media")) {
+                // A MediaStore URI has been decoded (e.g. images/media/NUM)
+                return Uri.parse(decodedSegment);
+            }
+        }
+
+        Log.w(TAG, "uriValidator: Uri is non-standard, but Google Photos Uri conversion failed!");
+        return uri;
     }
 
     private String formatDate(Long epochTimestamp) {
