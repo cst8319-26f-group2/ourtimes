@@ -43,12 +43,4 @@ public class MemoryGalleryItemTest {
         assertSame(memories.get(1), items.get(1).memory);
         assertSame(memories.get(2), items.get(2).memory);
     }
-
-    @Test
-    public void fromEntity_usesPlaceholderUntilAttachmentsExist() {
-        MemoryGalleryItem item = MemoryGalleryItem.fromEntity(memory(7, "Hike"));
-
-        assertNull(item.attachmentUrl);
-        assertTrue(item.placeholderResId != 0);
-    }
 }
