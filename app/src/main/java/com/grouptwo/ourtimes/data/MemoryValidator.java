@@ -12,6 +12,8 @@ public final class MemoryValidator {
     public static final int MIN_RATING = 1;
     public static final int MAX_RATING = 5;
     public static final int MAX_TITLE_LENGTH = 100;
+    public static final int MAX_DESCRIPTION_LENGTH = 2000;
+    public static final int MAX_LOCATION_LENGTH = 200;
 
     private MemoryValidator() {
     }
