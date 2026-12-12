@@ -1,6 +1,9 @@
 package com.grouptwo.ourtimes.ui.gallery;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +22,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.GridLayoutManager;
 
+import com.grouptwo.ourtimes.PermissionViewModel;
 import com.grouptwo.ourtimes.databinding.FragmentGalleryBinding;
 import com.grouptwo.ourtimes.ui.gallery.adapter.MemoryGridAdapter;
 import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;
@@ -43,6 +47,7 @@ public class GalleryFragment extends Fragment {
         navController = Navigation.findNavController(binding.getRoot());
 
         adjustView(view);
+        setupBanner();
         setupRecyclerView();
         setupNavigationHooks();
         observeMemories();
@@ -67,6 +72,26 @@ public class GalleryFragment extends Fragment {
 
             return windowInsets;
         });
+    }
+
+    // "No permissions" banner (warning message, settings button)
+    private void setupBanner() {
+        // Open app settings (incl. permissions) when button is clicked
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        Uri uri = Uri.fromParts("package", requireContext().getPackageName(), null);
+        intent.setData(uri);
+        binding.btnPermissionSettings.setOnClickListener(v -> startActivity(intent));
+
+        // Toggle banner visibility depending on whether permissions were granted or not
+        new ViewModelProvider(requireActivity()).get(PermissionViewModel.class)
+                .isGranted()
+                .observe(getViewLifecycleOwner(), granted -> {
+                    if (granted != null && granted) {
+                        binding.bannerNoPerms.setVisibility(View.GONE);
+                    } else {
+                        binding.bannerNoPerms.setVisibility(View.VISIBLE);
+                    }
+                });
     }
 
     private void setupRecyclerView() {
