@@ -27,6 +27,7 @@ public class MemoryGridAdapter extends RecyclerView.Adapter<MemoryViewHolder> {
         this.dateFormat = new SimpleDateFormat(Constants.DATE_FMT, Locale.getDefault());
     }
 
+    // TODO: If we have time consider optimizing (allow for partial updates rather than solely full clears/recreations)
     public void setItems(List<MemoryGalleryItem> items) {
         this.items.clear();
 

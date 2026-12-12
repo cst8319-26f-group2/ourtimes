@@ -1,10 +1,14 @@
 package com.grouptwo.ourtimes.ui.gallery.adapter;
 
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.grouptwo.ourtimes.R;
 import com.grouptwo.ourtimes.databinding.ItemMemoryGridBinding;
 import com.grouptwo.ourtimes.ui.gallery.MemoryGalleryItem;
 
@@ -13,6 +17,7 @@ import java.util.Date;
 import java.util.Locale;
 
 public class MemoryViewHolder extends RecyclerView.ViewHolder {
+    private String TAG = "MemoryViewHolder";
     private final ItemMemoryGridBinding binding;
 
     public MemoryViewHolder(@NonNull ItemMemoryGridBinding binding) {
@@ -22,10 +27,15 @@ public class MemoryViewHolder extends RecyclerView.ViewHolder {
     }
 
     public void bind(final MemoryGalleryItem item, final OnMemoryClickListener listener, SimpleDateFormat dateFormat) {
-        if (item.attachmentUrl != null && !item.attachmentUrl.isEmpty()) {
-            binding.ivMemoryThumbnail.setImageURI(Uri.parse(item.attachmentUrl));
+        if (item.memory.attachmentUri != null) {
+            try {
+                binding.ivMemoryThumbnail.setImageURI(Uri.parse(item.memory.attachmentUri));
+            } catch (Exception e) {
+                Log.w(TAG, "bind: Unknown exception when parsing image URI");
+                setThumbnailToPlaceholder();
+            }
         } else {
-            binding.ivMemoryThumbnail.setImageResource(item.placeholderResId);
+            setThumbnailToPlaceholder();
         }
 
         binding.tvMemoryTitle.setText(item.memory.title);
@@ -45,5 +55,10 @@ public class MemoryViewHolder extends RecyclerView.ViewHolder {
                 listener.onMemoryClick(item);
             }
         });
+    }
+
+    private void setThumbnailToPlaceholder() {
+        Drawable d = AppCompatResources.getDrawable(itemView.getContext(), R.drawable.placeholder);
+        binding.ivMemoryThumbnail.setImageDrawable(d);
     }
 }
