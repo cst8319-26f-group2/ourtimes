@@ -16,15 +16,14 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- Drawable is set programmatically; URI if it exists, placeholder if not. -->
         <ImageView
             android:id="@+id/iv_memory_thumbnail"
             android:layout_width="match_parent"
             android:layout_height="140dp"
-            android:background="#E8EEF5"
+            android:scaleType="centerCrop"
             android:contentDescription="Memory thumbnail"
-            android:padding="28dp"
-            android:scaleType="centerInside"
-            app:srcCompat="@android:drawable/ic_menu_gallery" />
+            tools:src="@drawable/placeholder" />
 
         <LinearLayout
             android:layout_width="match_parent"

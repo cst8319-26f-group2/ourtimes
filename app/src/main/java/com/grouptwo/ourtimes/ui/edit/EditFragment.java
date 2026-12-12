@@ -1,18 +1,31 @@
 package com.grouptwo.ourtimes.ui.edit;
 
+import android.Manifest;
+import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.DatePicker;
 import android.widget.PopupMenu;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -38,7 +51,11 @@ public class EditFragment extends Fragment {
     private FragmentEditBinding binding;
     private MemoryViewModel viewModel;
 
+    private String permission;
+    private String chosenImageUri = null;
+
     private MemoryEntity latestMemoryEntity;
+
 
     @Nullable
     @Override
@@ -53,6 +70,11 @@ public class EditFragment extends Fragment {
 
         viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
 
+        // For the image picker, determines which permission is needed
+        permission = (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) ?
+                Manifest.permission.READ_EXTERNAL_STORAGE : Manifest.permission.READ_MEDIA_IMAGES;
+
+        // Determine whether user is adding a new memory or editing an existing memory
         if (getArguments() == null || getArguments().isEmpty()) {
             Log.e(TAG, "Args == null OR empty");
             exitFragment();
@@ -66,6 +88,7 @@ public class EditFragment extends Fragment {
             viewModel.getMemory(args.getId()).observe(getViewLifecycleOwner(), this::setViews);
         }
 
+        // Inflate overflow menu
         binding.editBtnOverflow.setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(requireContext(), v);
             menu.getMenuInflater().inflate(R.menu.menu_edit, menu.getMenu());
@@ -86,6 +109,41 @@ public class EditFragment extends Fragment {
             menu.show();
         });
 
+        // Image picker
+        ActivityResultLauncher<Intent> pickImage = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                        // ActivityResult -> Intent -> Uri
+                        Uri uri = result.getData().getData();
+                        if (uri != null) {
+                            if ("content".equals(uri.getScheme())) {
+                                // Ensure a MediaStore Uri, so that Uris remain valid even if
+                                //  permissions are revoked and re-granted.
+                                chosenImageUri = uriValidator(uri).toString();
+                                binding.editImageView.setImageURI(uri);
+                            } else {
+                                Toast.makeText(requireContext(),
+                                                "Could not persist non-standard Uri: " + uri,
+                                                Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    }
+                }
+        );
+
+        // Launch image picker, if we have perms
+        binding.editImageView.setOnClickListener(v -> {
+            if (ContextCompat.checkSelfPermission(requireContext(), permission)
+                    == PackageManager.PERMISSION_GRANTED) {
+                Intent i = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                pickImage.launch(i);
+            } else {
+                Toast.makeText(requireContext(), "OurTimes doesn't have image reading permissions.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // Calendar callback (set date)
         getParentFragmentManager().setFragmentResultListener("date_rk", getViewLifecycleOwner(),
                 ((requestKey, result) -> {
                     Log.d(TAG, "Received listener req");
@@ -141,27 +199,42 @@ public class EditFragment extends Fragment {
                 location = memory.location;
             } if (timestamp == -1) {
                 timestamp = memory.timestamp;
+            } if (chosenImageUri == null) {
+                chosenImageUri = memory.attachmentUri;
             }
         } else {
             // New memory but constraints aren't yet implemented (out of time), temporary
-            if (title.isBlank())
+            if (title.isBlank()) {
                 title = "Untitled";
-            if (description.isBlank())
-                description = "Description";
-            if (location.isBlank())
-                location = "Location";
-            if (timestamp == -1)
+            } if (description.isBlank()) {
+                description = "No description";
+            } if (location.isBlank()) {
+                location = "Unspecified location";
+            } if (timestamp == -1) {
                 // TODO untested, would be better to get 00/00/00 date
                 timestamp = System.currentTimeMillis();
+            }
         }
 
-        // TODO: Attachment
+        // Final check to ensure the attachment is an image
+        try {
+            String mimeType = requireContext().getContentResolver().getType(Uri.parse(chosenImageUri));
+            if (mimeType != null && !mimeType.startsWith("image")) {
+                // Not an image, fall back to previous URI
+                Toast.makeText(requireContext(), "Attachment doesn't appear to be an image.", Toast.LENGTH_SHORT).show();
+                chosenImageUri = (latestMemoryEntity != null) ? latestMemoryEntity.attachmentUri : null;
+            }
+        } catch (NullPointerException e) {
+            Log.d(TAG, "saveChanges: chosenImage Uri (" + chosenImageUri + ") type check failed (NullPointerException)");
+        }
 
         MemoryEntity memory;
         if (latestMemoryEntity == null) {
-            memory = new MemoryEntity(title, description, rating, timestamp, location, null);
+            // Adding memory
+            memory = new MemoryEntity(title, description, rating, timestamp, location, chosenImageUri);
         } else {
-            memory = new MemoryEntity(latestMemoryEntity.id, title, description, rating, timestamp, location, null);
+            // Editing memory
+            memory = new MemoryEntity(latestMemoryEntity.id, title, description, rating, timestamp, location, chosenImageUri);
         }
         viewModel.save(memory);
     }
@@ -169,21 +242,32 @@ public class EditFragment extends Fragment {
     private void setViews(MemoryEntity memory) {
         latestMemoryEntity = memory;
 
-        binding.editEtTitle.setHint(memory.title);
-        binding.editEtDescription.setHint(memory.description);
-        binding.editEtLocation.setHint(memory.location);
+        if (!TextUtils.equals(binding.editEtTitle.getHint(), memory.title)) {
+            binding.editEtTitle.setHint(memory.title);
+        }
+        if (!TextUtils.equals(binding.editEtDescription.getHint(), memory.description)) {
+            binding.editEtDescription.setHint(memory.description);
+        }
+        if (!TextUtils.equals(binding.editEtLocation.getHint(), memory.location)) {
+            binding.editEtLocation.setHint(memory.location);
+        }
 
-        int rating = memory.rating;
-        if (rating > 0) {
-            if (rating > 5) {
-                Log.w(TAG, "unexpected rating of '" + rating +"', capping to 5.");
-                binding.editRating.setRating(5);
-            } else {
-                binding.editRating.setRating(rating);
+        if (binding.editRating.getRating() != memory.rating) {
+            int rating = memory.rating;
+            if (rating > 0) {
+                if (rating > 5) {
+                    Log.w(TAG, "unexpected rating of '" + rating + "', capping to 5.");
+                    binding.editRating.setRating(5);
+                } else {
+                    binding.editRating.setRating(rating);
+                }
             }
         }
 
-        binding.editTvDate.setText(formatDate(memory.timestamp));
+        String date = formatDate(memory.timestamp);
+        if (!TextUtils.equals(binding.editTvDate.getText(), date)) {
+            binding.editTvDate.setText(date);
+        }
 
         binding.editTvDate.setOnClickListener(v -> {
             DatePickerFragment dpf = new DatePickerFragment(memory.timestamp);
@@ -195,6 +279,10 @@ public class EditFragment extends Fragment {
             binding.editImageView.setImageURI(uri);
         } catch (NullPointerException e) {
             Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
+            setImageToPlaceholder();
+        } catch (SecurityException e) {
+            Log.w(TAG, "We don't have permission to access uri: " + memory.attachmentUri);
+            setImageToPlaceholder();
         }
     }
 
@@ -209,6 +297,37 @@ public class EditFragment extends Fragment {
         }
         // Popping exits/stops this Fragment as it's at the top of the stack.
         getParentFragmentManager().popBackStack();
+    }
+
+    private void setImageToPlaceholder() {
+        Drawable d = AppCompatResources.getDrawable(requireContext(), R.drawable.placeholder);
+        if (d != null) {
+            binding.editImageView.setImageDrawable(d);
+        } else {
+            Log.w(TAG, "setImageToPlaceholder: getDrawable returned null!");
+        }
+    }
+
+    // Some devices with Play Services call upon Google Photos which has its own quirky Uri scheme.
+    //  It also runs into the same "missing image" problem on revoke/re-grant,
+    //  so this function converts these URIs into standard MediaStore URIs.
+    private Uri uriValidator(Uri uri) {
+        String authority = uri.getAuthority();
+        if (authority == null || !authority.startsWith("com.google.android.apps.photos.contentprovider")) {
+            // Uri is -presumably- standard
+            return uri;
+        }
+
+        for (String rawSegment : uri.getPathSegments()) {
+            String decodedSegment = Uri.decode(rawSegment);
+            if (decodedSegment.startsWith("content://media")) {
+                // A MediaStore URI has been decoded (e.g. images/media/NUM)
+                return Uri.parse(decodedSegment);
+            }
+        }
+
+        Log.w(TAG, "uriValidator: Uri is non-standard, but Google Photos Uri conversion failed!");
+        return uri;
     }
 
     private String formatDate(Long epochTimestamp) {
