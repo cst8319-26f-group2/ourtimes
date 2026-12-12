@@ -269,13 +269,11 @@ public class EditFragment extends Fragment {
             Uri uri = Uri.parse(memory.attachmentUri);
             binding.editImageView.setImageURI(uri);
         } catch (NullPointerException e) {
-            Log.w(TAG, "Attachment URI for memory ID " + memory.id + " is null.");
-            Drawable d = AppCompatResources.getDrawable(requireContext(), R.drawable.placeholder);
-            if (d != null) {
-                binding.editImageView.setImageDrawable(d);
-            } else {
-                Log.e(TAG, "setViews: Placeholder drawable returned null!");
-            }
+            Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
+            setImageToPlaceholder();
+        } catch (SecurityException e) {
+            Log.w(TAG, "We don't have permission to access uri: " + memory.attachmentUri);
+            setImageToPlaceholder();
         }
     }
 
@@ -290,6 +288,15 @@ public class EditFragment extends Fragment {
         }
         // Popping exits/stops this Fragment as it's at the top of the stack.
         getParentFragmentManager().popBackStack();
+    }
+
+    private void setImageToPlaceholder() {
+        Drawable d = AppCompatResources.getDrawable(requireContext(), R.drawable.placeholder);
+        if (d != null) {
+            binding.editImageView.setImageDrawable(d);
+        } else {
+            Log.w(TAG, "setImageToPlaceholder: getDrawable returned null!");
+        }
     }
 
     private String formatDate(Long epochTimestamp) {

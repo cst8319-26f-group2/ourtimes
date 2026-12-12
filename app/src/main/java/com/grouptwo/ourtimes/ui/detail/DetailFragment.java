@@ -123,17 +123,22 @@ public class DetailFragment extends Fragment {
             binding.detailTvDate.setText(date);
         }
 
+        /*
+         * TODO:
+         *  If the user revokes permissions, all images are lost! Even if they re-enable permissions,
+         *  it seems that we can no longer access anything, even if the images still exist on the device.
+         *  "content://media/picker/0/com.android.providers.media.photopicker/media/36"
+         *   so maybe we need the file path instead?
+         */
         try {
             Uri uri = Uri.parse(memory.attachmentUri);
             binding.detailImageView.setImageURI(uri);
         } catch (NullPointerException e) {
             Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
-            Drawable d = AppCompatResources.getDrawable(requireContext(), R.drawable.placeholder);
-            if (d != null) {
-                binding.detailImageView.setImageDrawable(d);
-            } else {
-                Log.e(TAG, "setViews: Placeholder drawable returned null!");
-            }
+            setImageToPlaceholder();
+        } catch (SecurityException e) {
+            Log.w(TAG, "We don't have permission to access uri: " + memory.attachmentUri);
+            setImageToPlaceholder();
         }
     }
 
@@ -153,5 +158,14 @@ public class DetailFragment extends Fragment {
     private String formatDate(Long epochTimestamp) {
         SimpleDateFormat sdf = new SimpleDateFormat(Constants.DATE_FMT, Locale.getDefault());
         return sdf.format(new Date(epochTimestamp));
+    }
+
+    private void setImageToPlaceholder() {
+        Drawable d = AppCompatResources.getDrawable(requireContext(), R.drawable.placeholder);
+        if (d != null) {
+            binding.detailImageView.setImageDrawable(d);
+        } else {
+            Log.w(TAG, "setImageToPlaceholder: getDrawable returned null!");
+        }
     }
 }

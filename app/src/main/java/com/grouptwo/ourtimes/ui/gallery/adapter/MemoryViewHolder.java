@@ -59,6 +59,10 @@ public class MemoryViewHolder extends RecyclerView.ViewHolder {
 
     private void setThumbnailToPlaceholder() {
         Drawable d = AppCompatResources.getDrawable(itemView.getContext(), R.drawable.placeholder);
-        binding.ivMemoryThumbnail.setImageDrawable(d);
+        if (d != null) {
+            binding.ivMemoryThumbnail.setImageDrawable(d);
+        } else {
+            Log.w(TAG, "setThumbnailToPlaceholder: getDrawable returned null!");
+        }
     }
 }
