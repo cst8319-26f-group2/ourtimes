@@ -61,15 +61,16 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Check for permission change whenever app is resumed
+    //  (e.g. user went to settings and granted/revoked image read perms)
     @Override
     protected void onStart() {
         super.onStart();
 
-        // Check for permission change
         String permission = (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) ?
                 Manifest.permission.READ_EXTERNAL_STORAGE : Manifest.permission.READ_MEDIA_IMAGES;
 
-        // True if granted, otherwise false
+        // True if perms have been granted, otherwise false
         permissionViewModel.setGranted(ContextCompat.checkSelfPermission(this, permission)
                 == PackageManager.PERMISSION_GRANTED);
     }
