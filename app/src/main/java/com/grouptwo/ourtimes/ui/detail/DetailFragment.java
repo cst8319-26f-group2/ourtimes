@@ -1,6 +1,7 @@
 package com.grouptwo.ourtimes.ui.detail;
 
 
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -12,6 +13,7 @@ import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -107,7 +109,7 @@ public class DetailFragment extends Fragment {
             int rating = memory.rating;
             if (rating > 0) {
                 if (rating > 5) {
-                    Log.w(TAG, "unexpected rating of '" + rating +"', capping to 5.");
+                    Log.w(TAG, "unexpected rating of '" + rating + "', capping to 5.");
                     binding.detailRating.setRating(5);
                 } else {
                     binding.detailRating.setRating(rating);
@@ -121,13 +123,17 @@ public class DetailFragment extends Fragment {
             binding.detailTvDate.setText(date);
         }
 
-        // TODO: Ensure 'null' URIs fall back to default image
         try {
-            // TODO: Ensure URI is an image (get mime type)
             Uri uri = Uri.parse(memory.attachmentUri);
             binding.detailImageView.setImageURI(uri);
         } catch (NullPointerException e) {
             Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
+            Drawable d = AppCompatResources.getDrawable(requireContext(), R.drawable.placeholder);
+            if (d != null) {
+                binding.detailImageView.setImageDrawable(d);
+            } else {
+                Log.e(TAG, "setViews: Placeholder drawable returned null!");
+            }
         }
     }
 
