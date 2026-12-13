@@ -17,7 +17,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.GridLayoutManager;
 
-import com.grouptwo.ourtimes.PermissionViewModel;
+import com.grouptwo.ourtimes.ui.viewmodel.PermissionViewModel;
 import com.grouptwo.ourtimes.databinding.FragmentGalleryBinding;
 import com.grouptwo.ourtimes.ui.gallery.adapter.MemoryGridAdapter;
 import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;

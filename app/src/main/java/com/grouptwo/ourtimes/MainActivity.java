@@ -20,6 +20,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.grouptwo.ourtimes.databinding.ActivityMainBinding;
+import com.grouptwo.ourtimes.ui.viewmodel.PermissionViewModel;
 
 public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;

@@ -1,8 +1,8 @@
-package com.grouptwo.ourtimes;
+package com.grouptwo.ourtimes.ui.viewmodel;
 
+import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
 
 public class PermissionViewModel extends ViewModel {
     private final MutableLiveData<Boolean> granted = new MutableLiveData<>();
@@ -11,5 +11,7 @@ public class PermissionViewModel extends ViewModel {
         return granted;
     }
 
-    public void setGranted(boolean result) { granted.setValue(result); }
+    public void setGranted(boolean result) {
+        granted.setValue(result);
+    }
 }
