@@ -26,18 +26,13 @@ public class MemoryViewHolder extends RecyclerView.ViewHolder {
         this.binding = binding;
     }
 
-    public void bind(final MemoryGalleryItem item, final OnMemoryClickListener listener, SimpleDateFormat dateFormat) {
-        // TODO: Check if URI is accessible before calling setImageURI in order to prevent log spam
-        if (item.memory.attachmentUri != null) {
-            try {
-                binding.ivMemoryThumbnail.setImageURI(Uri.parse(item.memory.attachmentUri));
-            } catch (SecurityException e) {
-                Log.w(TAG, "bind: SecurityException (cannot access uri at " + item.memory.attachmentUri + ")");
-                setThumbnailToPlaceholder();
-            }
-        } else {
-            setThumbnailToPlaceholder();
-        }
+    public void bind(
+            final MemoryGalleryItem item,
+            final OnMemoryClickListener listener,
+            final boolean hasPerms,
+            SimpleDateFormat dateFormat
+    ) {
+        bindThumbnail(item, hasPerms);
 
         binding.tvMemoryTitle.setText(item.memory.title);
 
@@ -56,6 +51,19 @@ public class MemoryViewHolder extends RecyclerView.ViewHolder {
                 listener.onMemoryClick(item);
             }
         });
+    }
+
+    public void bindThumbnail(final MemoryGalleryItem item, final boolean hasPerms) {
+        if (hasPerms && item.memory.attachmentUri != null) {
+            try {
+                binding.ivMemoryThumbnail.setImageURI(Uri.parse(item.memory.attachmentUri));
+            } catch (SecurityException e) {
+                Log.w(TAG, "bind: SecurityException (cannot access uri at " + item.memory.attachmentUri + ")");
+                setThumbnailToPlaceholder();
+            }
+        } else {
+            setThumbnailToPlaceholder();
+        }
     }
 
     private void setThumbnailToPlaceholder() {
