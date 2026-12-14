@@ -9,7 +9,6 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -102,9 +101,6 @@ public class MainActivity extends AppCompatActivity {
                 == PackageManager.PERMISSION_GRANTED) {
             // Already granted
             permissionViewModel.setGranted(true);
-        } else if (ActivityCompat.shouldShowRequestPermissionRationale(this, permission)) {
-            // Previously denied but not blocked
-            permissionViewModel.setGranted(false);
         } else {
             requestPermissionLauncher.launch(permission);
         }
