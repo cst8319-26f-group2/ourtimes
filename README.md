@@ -6,7 +6,7 @@
 title, notes, a date, a location, a 1–5 star rating and an optional photo from the device's gallery.
 All data stays on the phone: there is no account, server or internet connection involved.
 
-* CST8319 Software Development Project · Group 2 · Final build (Assignment 4)*
+*· CST8319 Software Development Project · Group 2 · Final build (Assignment 4)*
 
 ---
 
@@ -68,8 +68,13 @@ These items were in our requirements document but did not make the final build:
 
 ### Option A: Install the APK (recommended)
 
-1. On your Android device, open the project's **[Releases page](https://github.com/cst8319-26f-group2/ourtimes/releases/latest)** and download `OurTimes-v1.0.apk`.
-2. Open the downloaded file. Android will ask you to allow installs from this source.
+1. Get the APK in one of these ways:
+   - If a release has been published, download the APK from the project's
+     **[Releases page](https://github.com/cst8319-26f-group2/ourtimes/releases)**.
+   - Otherwise, open the **[Actions tab](https://github.com/cst8319-26f-group2/ourtimes/actions/workflows/android-ci.yml?query=branch%3Amain+is%3Asuccess)**
+     (sign in to GitHub), open the latest green run on `main`, download the **ourtimes-debug-apk** artifact and unzip it.
+     You will get `app-debug.apk`. (Artifacts are kept for 14 days after each run.)
+2. Copy the APK to your Android device and open it. Android will ask you to allow installs from this source.
    Tap **Settings**, turn on **Allow from this source**, then go back.
 3. Tap **Install**, then **Open**.
 4. On first launch, OurTimes asks for permission to read your photos. Tap **Allow** so you can attach photos to memories.
@@ -83,14 +88,14 @@ These items were in our requirements document but did not make the final build:
 If you have the Android SDK platform-tools installed and USB debugging enabled on the phone:
 
 ```bash
-adb install OurTimes-v1.0.apk
+adb install app-debug.apk
 ```
 
 ### Option C: Run on an emulator (no Android phone)
 
 1. Install [Android Studio](https://developer.android.com/studio) and open **Device Manager**.
 2. Create a virtual device (for example a **Pixel 7**) with any system image from **API 24 or newer**, then start it.
-3. Drag `OurTimes-v1.0.apk` onto the emulator window to install it.
+3. Drag the APK file onto the emulator window to install it.
 
 ### Uninstall
 
@@ -323,3 +328,4 @@ The full architecture diagram, the "save a memory" sequence diagram and the desi
   checked on an emulator, and documentation updated.
 
 
+GitHub. (2026). *GitHub Actions documentation*. https://docs.github.com/actions
