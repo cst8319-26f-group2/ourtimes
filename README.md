@@ -6,7 +6,7 @@
 title, notes, a date, a location, a 1–5 star rating and an optional photo from the device's gallery.
 All data stays on the phone: there is no account, server or internet connection involved.
 
-*Algonquin College · CST8319 Software Development Project · Group 2 · Final build (Assignment 4)*
+* CST8319 Software Development Project · Group 2 · Final build (Assignment 4)*
 
 ---
 
