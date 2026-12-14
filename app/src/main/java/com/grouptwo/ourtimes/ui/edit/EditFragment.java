@@ -1,14 +1,11 @@
 package com.grouptwo.ourtimes.ui.edit;
 
-import android.Manifest;
 import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.text.TextUtils;
@@ -25,7 +22,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -36,6 +32,7 @@ import com.grouptwo.ourtimes.R;
 import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 import com.grouptwo.ourtimes.databinding.FragmentEditBinding;
 import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;
+import com.grouptwo.ourtimes.ui.viewmodel.PermissionViewModel;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -48,14 +45,21 @@ public class EditFragment extends Fragment {
     // For logcat
     private String TAG = "EditFragment";
 
-    private FragmentEditBinding binding;
-    private MemoryViewModel viewModel;
-
-    private String permission;
+    private boolean permissionsGranted = false;
     private String chosenImageUri = null;
 
-    private MemoryEntity latestMemoryEntity;
+    private FragmentEditBinding binding;
+    private PermissionViewModel permissionViewModel;
+    private MemoryViewModel viewModel;
 
+    private MemoryEntity latestMemoryEntity = null;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        permissionViewModel = new ViewModelProvider(requireActivity()).get(PermissionViewModel.class);
+        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
+    }
 
     @Nullable
     @Override
@@ -68,13 +72,9 @@ public class EditFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
+        permissionViewModel.isGranted().observe(getViewLifecycleOwner(), this::updatePerms);
 
-        // For the image picker, determines which permission is needed
-        permission = (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) ?
-                Manifest.permission.READ_EXTERNAL_STORAGE : Manifest.permission.READ_MEDIA_IMAGES;
-
-        // Determine whether user is adding a new memory or editing an existing memory
+        // Args contain the memory ID, or '0' if creating a new memory.
         if (getArguments() == null || getArguments().isEmpty()) {
             Log.e(TAG, "Args == null OR empty");
             exitFragment();
@@ -96,7 +96,7 @@ public class EditFragment extends Fragment {
             menu.setOnMenuItemClickListener(item -> {
                 int id = item.getItemId();
                 if (id == R.id.action_edit_save) {
-                    saveChanges();
+                    saveMemoryToDatabase();
                     exitFragment();
                     return true;
                 } else if (id == R.id.action_edit_cancel) {
@@ -134,8 +134,7 @@ public class EditFragment extends Fragment {
 
         // Launch image picker, if we have perms
         binding.editImageView.setOnClickListener(v -> {
-            if (ContextCompat.checkSelfPermission(requireContext(), permission)
-                    == PackageManager.PERMISSION_GRANTED) {
+            if (permissionsGranted) {
                 Intent i = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
                 pickImage.launch(i);
             } else {
@@ -159,12 +158,18 @@ public class EditFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        viewModel = null;
         binding = null;
     }
 
+    private void updatePerms(boolean granted) {
+        permissionsGranted = granted;
+        if (binding != null && latestMemoryEntity != null) {
+            setImage(latestMemoryEntity);
+        }
+    }
+
     // TODO: Enforce constraints (must have a title, description, etc)
-    private void saveChanges() {
+    private void saveMemoryToDatabase() {
         String title = binding.editEtTitle.getText().toString();
         String description = binding.editEtDescription.getText().toString();
         String location = binding.editEtLocation.getText().toString();
@@ -269,19 +274,27 @@ public class EditFragment extends Fragment {
             binding.editTvDate.setText(date);
         }
 
+        setImage(memory);
+
         binding.editTvDate.setOnClickListener(v -> {
             DatePickerFragment dpf = new DatePickerFragment(memory.timestamp);
             dpf.show(getParentFragmentManager(), "DatePickerFragment");
         });
+    }
 
-        try {
-            Uri uri = Uri.parse(memory.attachmentUri);
-            binding.editImageView.setImageURI(uri);
-        } catch (NullPointerException e) {
-            Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
-            setImageToPlaceholder();
-        } catch (SecurityException e) {
-            Log.w(TAG, "We don't have permission to access uri: " + memory.attachmentUri);
+    private void setImage(final MemoryEntity memory) {
+        if (permissionsGranted) {
+            try {
+                Uri uri = Uri.parse(memory.attachmentUri);
+                binding.editImageView.setImageURI(uri);
+            } catch (NullPointerException e) {
+                Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
+                setImageToPlaceholder();
+            } catch (SecurityException e) {
+                Log.w(TAG, "We don't have permission to access uri: " + memory.attachmentUri);
+                setImageToPlaceholder();
+            }
+        } else {
             setImageToPlaceholder();
         }
     }
