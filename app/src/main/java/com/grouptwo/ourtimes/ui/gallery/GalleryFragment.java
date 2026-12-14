@@ -29,6 +29,13 @@ public class GalleryFragment extends Fragment {
     private PermissionViewModel permissionViewModel;
     private NavController navController;
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
+        permissionViewModel = new ViewModelProvider(requireActivity()).get(PermissionViewModel.class);
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -50,14 +57,15 @@ public class GalleryFragment extends Fragment {
     }
 
     private void observePermission() {
-        permissionViewModel = new ViewModelProvider(requireActivity()).get(PermissionViewModel.class);
-
         permissionViewModel.isGranted().observe(getViewLifecycleOwner(), granted -> {
-            // Toggle permissions banner visibility
-            if (granted != null && granted) {
-                binding.bannerNoPerms.setVisibility(View.GONE);
-            } else {
-                binding.bannerNoPerms.setVisibility(View.VISIBLE);
+            if (granted != null) {
+                // Toggle permissions banner visibility
+                int visibility = granted ? View.GONE : View.VISIBLE;
+                binding.bannerNoPerms.setVisibility(visibility);
+                // If the permission status has changed, RV thumbnails need to be rebound
+                if (adapter != null) {
+                    adapter.setPermissionGranted(granted);
+                }
             }
         });
     }
@@ -85,9 +93,6 @@ public class GalleryFragment extends Fragment {
     // Memories come from Room through the ViewModel. LiveData re-emits whenever the table changes,
     // so the grid refreshes by itself after a memory is added, edited or deleted.
     private void observeMemories() {
-        // Activity-scoped so the Edit screen can share the same ViewModel instance
-        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
-
         viewModel.getAllMemories().observe(getViewLifecycleOwner(),
                 memories -> adapter.setItems(MemoryGalleryItem.fromEntities(memories)));
 
