@@ -25,6 +25,7 @@ import com.grouptwo.ourtimes.R;
 import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 import com.grouptwo.ourtimes.databinding.FragmentDetailBinding;
 import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;
+import com.grouptwo.ourtimes.ui.viewmodel.PermissionViewModel;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -34,9 +35,21 @@ public class DetailFragment extends Fragment {
     // For logcat
     private String TAG = "DetailFragment";
 
+    // Local cache for permissionViewModel's isGranted LiveData value,
+    //  simplifying synchronous calls (view setting)
+    private boolean permissionsGranted = false;
+
     private FragmentDetailBinding binding;
+    private PermissionViewModel permissionViewModel;
     private MemoryViewModel viewModel;
     private NavController navController;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        permissionViewModel = new ViewModelProvider(requireActivity()).get(PermissionViewModel.class);
+        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
+    }
 
     @Nullable
     @Override
@@ -49,15 +62,16 @@ public class DetailFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
-
         navController = Navigation.findNavController(binding.getRoot());
 
+        // Args contain the ID of the memory we're viewing.
         if (getArguments() == null || getArguments().isEmpty()) {
             Log.e(TAG, "Args == null OR empty");
             exitFragment();
         }
         DetailFragmentArgs args = DetailFragmentArgs.fromBundle(getArguments());
+
+        permissionViewModel.isGranted().observe(getViewLifecycleOwner(), this::updatePerms);
         viewModel.getMemory(args.getId()).observe(getViewLifecycleOwner(), this::setViews);
 
         binding.detailBtnOverflow.setOnClickListener(v -> {
@@ -88,10 +102,12 @@ public class DetailFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        Log.d(TAG, "onDestroyView");
-        viewModel = null;
         navController = null;
         binding = null;
+    }
+
+    private void updatePerms(boolean granted) {
+        permissionsGranted = granted;
     }
 
     private void setViews(MemoryEntity memory) {
@@ -123,15 +139,19 @@ public class DetailFragment extends Fragment {
             binding.detailTvDate.setText(date);
         }
 
-        try {
-            Uri uri = Uri.parse(memory.attachmentUri);
-            binding.detailImageView.setImageURI(uri);
-        } catch (NullPointerException e) {
-            Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
-            setImageToPlaceholder();
-        } catch (SecurityException e) {
-            // Works in Android 17 but not 7? ImageView exception raised but isn't bubbled up to try/catch block.
-            Log.w(TAG, "We don't have permission to access uri: " + memory.attachmentUri);
+        if (permissionsGranted) {
+            try {
+                Uri uri = Uri.parse(memory.attachmentUri);
+                binding.detailImageView.setImageURI(uri);
+            } catch (NullPointerException e) {
+                Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
+                setImageToPlaceholder();
+            } catch (SecurityException e) {
+                // No permission, not sure how this'd still occur, but it's better safe than sorry.
+                Log.e(TAG, "We don't have permission to access uri: " + memory.attachmentUri);
+                setImageToPlaceholder();
+            }
+        } else {
             setImageToPlaceholder();
         }
     }
