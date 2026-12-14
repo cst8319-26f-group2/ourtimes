@@ -28,7 +28,7 @@ public class MemoryViewModel extends AndroidViewModel {
     // One-off messages for the UI (e.g. "Title is required"). Cleared once shown.
     private final MutableLiveData<String> errorMessage = new MutableLiveData<>();
 
-    // Id of the last memory saved successfully; the Edit screen can observe this to close itself.
+    // ID of the last memory saved successfully; the Edit screen can observe this to close itself.
     private final MutableLiveData<Long> lastSavedId = new MutableLiveData<>();
 
     public MemoryViewModel(@NonNull Application application) {
