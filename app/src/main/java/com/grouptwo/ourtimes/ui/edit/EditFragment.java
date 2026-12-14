@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
@@ -21,18 +20,13 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.grouptwo.ourtimes.Constants;
 import com.grouptwo.ourtimes.R;
 import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 import com.grouptwo.ourtimes.databinding.FragmentEditBinding;
-import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;
-import com.grouptwo.ourtimes.ui.viewmodel.PermissionViewModel;
+import com.grouptwo.ourtimes.ui.DetailEditBase;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -41,25 +35,15 @@ import java.util.Date;
 import java.util.Locale;
 
 // See DetailFragment for bulk of improvement notes
-public class EditFragment extends Fragment {
+public class EditFragment extends DetailEditBase {
     // For logcat
     private String TAG = "EditFragment";
 
-    private boolean permissionsGranted = false;
     private String chosenImageUri = null;
 
     private FragmentEditBinding binding;
-    private PermissionViewModel permissionViewModel;
-    private MemoryViewModel viewModel;
 
     private MemoryEntity latestMemoryEntity = null;
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        permissionViewModel = new ViewModelProvider(requireActivity()).get(PermissionViewModel.class);
-        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
-    }
 
     @Nullable
     @Override
@@ -161,10 +145,11 @@ public class EditFragment extends Fragment {
         binding = null;
     }
 
-    private void updatePerms(boolean granted) {
+    @Override
+    protected void updatePerms(boolean granted) {
         permissionsGranted = granted;
         if (binding != null && latestMemoryEntity != null) {
-            setImage(latestMemoryEntity);
+            setImage(latestMemoryEntity, binding.editImageView, TAG);
         }
     }
 
@@ -244,7 +229,8 @@ public class EditFragment extends Fragment {
         viewModel.save(memory);
     }
 
-    private void setViews(MemoryEntity memory) {
+    @Override
+    protected void setViews(MemoryEntity memory) {
         latestMemoryEntity = memory;
 
         if (!TextUtils.equals(binding.editEtTitle.getHint(), memory.title)) {
@@ -274,7 +260,7 @@ public class EditFragment extends Fragment {
             binding.editTvDate.setText(date);
         }
 
-        setImage(memory);
+        setImage(memory, binding.editImageView, TAG);
 
         binding.editTvDate.setOnClickListener(v -> {
             DatePickerFragment dpf = new DatePickerFragment(memory.timestamp);
@@ -282,48 +268,9 @@ public class EditFragment extends Fragment {
         });
     }
 
-    private void setImage(final MemoryEntity memory) {
-        if (permissionsGranted) {
-            try {
-                Uri uri = Uri.parse(memory.attachmentUri);
-                binding.editImageView.setImageURI(uri);
-            } catch (NullPointerException e) {
-                Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
-                setImageToPlaceholder();
-            } catch (SecurityException e) {
-                Log.w(TAG, "We don't have permission to access uri: " + memory.attachmentUri);
-                setImageToPlaceholder();
-            }
-        } else {
-            setImageToPlaceholder();
-        }
-    }
-
-    private void exitFragment() {
-        FragmentManager fm = getParentFragmentManager();
-        /* Popping the back stack will raise an exception if the FM's state is saved.
-         *  I haven't encountered this in manual testing,
-         *  so a warning rather than throwing said exception
-         *  may allow the app to continue functioning normally. */
-        if (fm.isStateSaved()) {
-            return;
-        }
-        // Popping exits/stops this Fragment as it's at the top of the stack.
-        getParentFragmentManager().popBackStack();
-    }
-
-    private void setImageToPlaceholder() {
-        Drawable d = AppCompatResources.getDrawable(requireContext(), R.drawable.placeholder);
-        if (d != null) {
-            binding.editImageView.setImageDrawable(d);
-        } else {
-            Log.w(TAG, "setImageToPlaceholder: getDrawable returned null!");
-        }
-    }
-
-    // Some devices with Play Services call upon Google Photos which has its own quirky Uri scheme.
-    //  It also runs into the same "missing image" problem on revoke/re-grant,
-    //  so this function converts these URIs into standard MediaStore URIs.
+    /* Some devices with Play Services call upon Google Photos which has its own quirky Uri scheme.
+     *  It also runs into the same "missing image" problem on revoke/re-grant,
+     *  so this function converts these URIs into standard MediaStore URIs. */
     private Uri uriValidator(Uri uri) {
         String authority = uri.getAuthority();
         if (authority == null || !authority.startsWith("com.google.android.apps.photos.contentprovider")) {
@@ -341,11 +288,6 @@ public class EditFragment extends Fragment {
 
         Log.w(TAG, "uriValidator: Uri is non-standard, but Google Photos Uri conversion failed!");
         return uri;
-    }
-
-    private String formatDate(Long epochTimestamp) {
-        SimpleDateFormat sdf = new SimpleDateFormat(Constants.DATE_FMT, Locale.getDefault());
-        return sdf.format(new Date(epochTimestamp));
     }
 
     public static class DatePickerFragment extends DialogFragment implements DatePickerDialog.OnDateSetListener {

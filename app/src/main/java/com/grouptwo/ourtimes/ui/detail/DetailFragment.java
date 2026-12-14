@@ -1,8 +1,6 @@
 package com.grouptwo.ourtimes.ui.detail;
 
 
-import android.graphics.drawable.Drawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -13,43 +11,20 @@ import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.content.res.AppCompatResources;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
-import com.grouptwo.ourtimes.Constants;
 import com.grouptwo.ourtimes.R;
 import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 import com.grouptwo.ourtimes.databinding.FragmentDetailBinding;
-import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;
-import com.grouptwo.ourtimes.ui.viewmodel.PermissionViewModel;
+import com.grouptwo.ourtimes.ui.DetailEditBase;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-
-public class DetailFragment extends Fragment {
+public class DetailFragment extends DetailEditBase {
     // For logcat
     private String TAG = "DetailFragment";
 
-    // Local cache for permissionViewModel's isGranted LiveData value,
-    //  simplifying synchronous calls (view setting)
-    private boolean permissionsGranted = false;
-
     private FragmentDetailBinding binding;
-    private PermissionViewModel permissionViewModel;
-    private MemoryViewModel viewModel;
     private NavController navController;
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        permissionViewModel = new ViewModelProvider(requireActivity()).get(PermissionViewModel.class);
-        viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
-    }
 
     @Nullable
     @Override
@@ -106,11 +81,13 @@ public class DetailFragment extends Fragment {
         binding = null;
     }
 
-    private void updatePerms(boolean granted) {
+    @Override
+    protected void updatePerms(boolean granted) {
         permissionsGranted = granted;
     }
 
-    private void setViews(MemoryEntity memory) {
+    @Override
+    protected void setViews(MemoryEntity memory) {
         if (!TextUtils.equals(binding.detailTvTitle.getText(), memory.title)) {
             binding.detailTvTitle.setText(memory.title);
         }
@@ -139,47 +116,6 @@ public class DetailFragment extends Fragment {
             binding.detailTvDate.setText(date);
         }
 
-        if (permissionsGranted) {
-            try {
-                Uri uri = Uri.parse(memory.attachmentUri);
-                binding.detailImageView.setImageURI(uri);
-            } catch (NullPointerException e) {
-                Log.w(TAG, "URI for memory ID " + memory.id + " is null.");
-                setImageToPlaceholder();
-            } catch (SecurityException e) {
-                // No permission, not sure how this'd still occur, but it's better safe than sorry.
-                Log.e(TAG, "We don't have permission to access uri: " + memory.attachmentUri);
-                setImageToPlaceholder();
-            }
-        } else {
-            setImageToPlaceholder();
-        }
-    }
-
-    private void exitFragment() {
-        FragmentManager fm = getParentFragmentManager();
-        /* Popping the back stack will raise an exception if the FM's state is saved.
-         *  I haven't encountered this in manual testing,
-         *  so a warning rather than throwing said exception
-         *  may allow the app to continue functioning normally. */
-        if (fm.isStateSaved()) {
-            return;
-        }
-        // Popping exits/stops this Fragment as it's at the top of the stack.
-        getParentFragmentManager().popBackStack();
-    }
-
-    private String formatDate(Long epochTimestamp) {
-        SimpleDateFormat sdf = new SimpleDateFormat(Constants.DATE_FMT, Locale.getDefault());
-        return sdf.format(new Date(epochTimestamp));
-    }
-
-    private void setImageToPlaceholder() {
-        Drawable d = AppCompatResources.getDrawable(requireContext(), R.drawable.placeholder);
-        if (d != null) {
-            binding.detailImageView.setImageDrawable(d);
-        } else {
-            Log.w(TAG, "setImageToPlaceholder: getDrawable returned null!");
-        }
+        setImage(memory, binding.detailImageView, TAG);
     }
 }
