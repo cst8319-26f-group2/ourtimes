@@ -4,52 +4,52 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F9FC"
     tools:context=".ui.gallery.GalleryFragment">
 
-    <!-- TODO: Adjust styling, maybe wording -->
     <LinearLayout
         android:id="@+id/banner_no_perms"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toTopOf="parent"
-        android:padding="6dp"
-        android:orientation="horizontal"
-        android:background="@color/design_default_color_error">
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:elevation="16dp"
+        android:orientation="vertical"
+        android:background="?android:attr/colorBackgroundFloating">
         <TextView
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_gravity="center"
             android:text="Image access has not been granted.\nYou won't be able to view existing images or add new ones."
-            android:textColor="@color/white"
-            android:layout_gravity="center" />
+            android:textColor="?android:attr/textColorPrimary" />
         <Button
             android:id="@+id/btn_permission_settings"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="0.5"
+            android:layout_marginTop="8dp"
             android:layout_gravity="center"
             android:text="Go to Settings" />
     </LinearLayout>
 
+    <!-- 'focusable' and 'focusableInTouchMode' prevent autofocus,
+            preventing the keyboard from auto-popping on app launch in Android 7 -->
     <LinearLayout
         android:id="@+id/layout_search_filter"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/banner_no_perms"
         android:orientation="vertical"
-        android:paddingHorizontal="12dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="6dp"
-        app:layout_constraintTop_toBottomOf="@id/banner_no_perms">
+        android:focusable="true"
+        android:focusableInTouchMode="true">
 
+        <!-- Margin has the same effect as padding but prevents the elevation shadow from being clipped -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/search_bar"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            app:cardBackgroundColor="#FFFFFF"
             app:cardCornerRadius="24dp"
-            app:cardElevation="2dp"
-            app:strokeColor="#E2E8F0"
-            app:strokeWidth="1dp">
+            app:cardElevation="4dp"
+            android:layout_margin="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -60,17 +60,17 @@
                 android:paddingEnd="8dp">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:contentDescription="Search icon"
-                    app:srcCompat="@android:drawable/ic_menu_search"
-                    app:tint="#5C6470" />
+                    android:src="@drawable/baseline_search_24"
+                    app:tint="?android:attr/textColorSecondary" />
 
                 <EditText
                     android:id="@+id/et_search_memories"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="12dp"
                     android:layout_weight="1"
                     android:background="@null"
                     android:hint="Search title, notes, or location..."
@@ -78,34 +78,35 @@
                     android:importantForAutofill="no"
                     android:inputType="text"
                     android:maxLines="1"
-                    android:textColor="#1A1C1E"
-                    android:textColorHint="#5C6470"
-                    android:textSize="14sp" />
+                    android:textColorHint="?android:attr/textColorSecondary"
+                    android:textSize="@dimen/text_size_body" />
 
                 <ImageButton
                     android:id="@+id/btn_clear_search"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Clear search"
                     android:visibility="gone"
-                    app:srcCompat="@android:drawable/ic_menu_close_clear_cancel"
-                    app:tint="#5C6470" />
+                    android:src="@drawable/baseline_clear_24"
+                    app:tint="?android:attr/textColorSecondary" />
 
                 <View
                     android:layout_width="1dp"
-                    android:layout_height="20dp"
+                    android:layout_height="24dp"
                     android:layout_marginHorizontal="4dp"
-                    android:background="#E2E8F0" />
+                    android:background="?android:attr/textColorSecondary" />
 
+                <!-- TODO: Fix improper tint in dark mode -->
                 <ImageButton
                     android:id="@+id/btn_filter_rating"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Filter by star rating"
-                    app:srcCompat="@android:drawable/ic_menu_sort_by_size"
-                    app:tint="#5C6470" />
+                    android:src="@drawable/baseline_sort_24"
+                    app:tint="?android:attr/textColorSecondary" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -114,6 +115,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:layout_marginHorizontal="8dp"
             android:clipToPadding="false"
             android:scrollbars="none"
             android:visibility="gone">
@@ -122,7 +124,7 @@
                 android:id="@+id/chip_group_active_ratings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:chipSpacingHorizontal="6dp"
+                app:chipSpacingHorizontal="8dp"
                 app:singleLine="true" />
         </HorizontalScrollView>
 
@@ -135,21 +137,24 @@
         app:layout_constraintTop_toBottomOf="@id/layout_search_filter"
         app:layout_constraintBottom_toBottomOf="parent"
         android:clipToPadding="false"
-        android:padding="6dp" />
+        android:padding="8dp"
+        app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+        app:spanCount="2"
+        tools:listitem="@layout/item_memory_grid" />
 
     <TextView
         android:id="@+id/tv_empty_filter"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:padding="24dp"
-        android:text="No matching memories found."
-        android:textColor="#5C6470"
-        android:textSize="15sp"
-        android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/layout_search_filter"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        android:padding="24dp"
+        android:visibility="gone"
+        android:text="No matching memories found."
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="@dimen/text_size_body" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_add_memory"
@@ -157,8 +162,11 @@
         android:layout_height="wrap_content"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_margin="20dp"
+        android:layout_margin="16dp"
         android:contentDescription="Add new memory"
-        android:src="@android:drawable/ic_input_add" />
+        android:src="@android:drawable/ic_input_add"
+        android:backgroundTint="?android:attr/colorForeground"
+        app:tint="?android:attr/colorBackground"
+        app:borderWidth="0dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

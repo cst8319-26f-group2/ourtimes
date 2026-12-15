@@ -21,7 +21,7 @@ import com.grouptwo.ourtimes.ui.DetailEditBase;
 
 public class DetailFragment extends DetailEditBase {
     // For logcat
-    private String TAG = "DetailFragment";
+    private static final String TAG = "DetailFragment";
 
     private FragmentDetailBinding binding;
     private NavController navController;
@@ -36,6 +36,8 @@ public class DetailFragment extends DetailEditBase {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        setInsets(binding.getRoot());
 
         navController = Navigation.findNavController(binding.getRoot());
 
