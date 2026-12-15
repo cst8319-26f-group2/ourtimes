@@ -12,23 +12,29 @@ All data stays on the phone: there is no account, server or internet connection 
 
 ## Contents
 
-1. [Features](#1-features)
-2. [Install and run the app (end users)](#2-install-and-run-the-app-end-users)
-3. [Using OurTimes](#3-using-ourtimes)
-4. [Development environment setup](#4-development-environment-setup)
-5. [Build, test and release](#5-build-test-and-release)
-6. [Configuration](#6-configuration)
-7. [Project structure](#7-project-structure)
-8. [Architecture and technology stack](#8-architecture-and-technology-stack)
-9. [Data storage and privacy](#9-data-storage-and-privacy)
-10. [Troubleshooting](#10-troubleshooting)
-11. [Version control and workflow](#11-version-control-and-workflow)
-12. [Team](#12-team)
-13. [Documentation and references](#13-documentation-and-references)
+1. [Team](#1-team)
+2. [Features](#2-features)
+3. [Install and run the app (end users)](#3-install-and-run-the-app-end-users)
+4. [Using OurTimes](#4-using-ourtimes)
+5. [Development environment setup](#5-development-environment-setup)
+6. [Build, test and release](#6-build-test-and-release)
+7. [Configuration](#7-configuration)
+8. [Project structure](#8-project-structure)
+9. [Architecture and technology stack](#9-architecture-and-technology-stack)
+10. [Data storage and privacy](#10-data-storage-and-privacy)
+11. [Troubleshooting](#11-troubleshooting)
+12. [Version control and workflow](#12-version-control-and-workflow)
 
 ---
 
-## 1. Features
+## 1. Team
+- Julong Cheng - 041052505
+- Dimitrios Kallikragas - 041017065
+- Marcus Moquin - 041001118
+- Ibrahim Ozbekler - 041188109
+- Tehgan Porter - 041075007
+
+## 2. Features
 
 ### Implemented (MVP)
 
@@ -46,6 +52,8 @@ All data stays on the phone: there is no account, server or internet connection 
 | Photo permission handling | Asks for photo access on first launch. If access is denied, a banner explains why it is needed and links to the app's settings. Photos fall back to a placeholder instead of crashing |
 | Offline persistence | Memories are saved in an on-device Room (SQLite) database and survive app restarts and screen rotation |
 | Database migration | Databases from the Assignment 3 build (schema v1) upgrade automatically to v2 without losing memories |
+| Search | Users can search by inputting a query in the top edit box in the gallery view. It will return memories where the title, description, or location has a match with the query. |
+| Filter | Users are able to filter memories by Rating by clicking on the Filter icon in the search bar and selecting the ratings they want to filter. Individual ratings can be removed from filter by clicking the **x** next to the rating beneath the search bar. |
 
 ### Not in this release
 
@@ -53,14 +61,13 @@ These items were in our requirements document but did not make the final build:
 
 | Feature | Status |
 |---|---|
-| Search, sort and filter (by text, date range, rating) | Not implemented. The gallery always sorts newest first |
 | Several photos per memory | One photo per memory. The planned many-to-many attachment table was simplified to a single `attachment_uri` column |
 | Map / GPS location | Location is a free-text field |
 | Sign-in (Jetpack Credential Manager) | Not implemented. It requires Android 14, while the app supports Android 7.0 and up, and a single-device offline app does not need an account |
 
 ---
 
-## 2. Install and run the app (end users)
+## 3. Install and run the app (end users)
 
 ### Requirements
 
@@ -104,7 +111,7 @@ because OurTimes only references them.
 
 ---
 
-## 3. Using OurTimes
+## 4. Using OurTimes
 
 | To… | Do this |
 |---|---|
@@ -121,7 +128,7 @@ other memory (see [Configuration](#6-configuration) to turn them off).
 
 ---
 
-## 4. Development environment setup
+## 5. Development environment setup
 
 ### Prerequisites
 
@@ -176,7 +183,7 @@ Versions are pinned in `gradle/libs.versions.toml` and `app/build.gradle.kts` (s
 
 ---
 
-## 5. Build, test and release
+## 6. Build, test and release
 
 | Task | Command | Output |
 |---|---|---|
@@ -209,7 +216,7 @@ The release build is not signed, so Android will not install it as-is. Releases 
 
 ---
 
-## 6. Configuration
+## 7. Configuration
 
 OurTimes needs no API keys, accounts or environment variables. The settings developers may want to change:
 
@@ -226,7 +233,7 @@ Changing the database schema (`MemoryEntity`) requires increasing `version` in `
 
 ---
 
-## 7. Project structure
+## 8. Project structure
 
 ```
 ourtimes/
@@ -263,7 +270,7 @@ ourtimes/
 
 ---
 
-## 8. Architecture and technology stack
+## 9. Architecture and technology stack
 
 OurTimes is a single-Activity app using **MVVM with a Repository**, following Google's
 [Guide to app architecture](https://developer.android.com/topic/architecture):
@@ -293,7 +300,7 @@ The full architecture diagram, the "save a memory" sequence diagram and the desi
 
 ---
 
-## 9. Data storage and privacy
+## 10. Data storage and privacy
 
 - Memories are stored in `ourtimes.db` in the app's private storage. Other apps cannot read it.
 - Photos are **not copied**. OurTimes stores the photo's MediaStore URI and reads it when needed, so it uses almost no extra space.
@@ -303,7 +310,7 @@ The full architecture diagram, the "save a memory" sequence diagram and the desi
 
 ---
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 | Problem | Fix |
 |---|---|
@@ -318,7 +325,7 @@ The full architecture diagram, the "save a memory" sequence diagram and the desi
 
 ---
 
-## 11. Version control and workflow
+## 12. Version control and workflow
 
 - **Commit history:** <https://github.com/cst8319-26f-group2/ourtimes/commits/main>
 - **Pull requests:** <https://github.com/cst8319-26f-group2/ourtimes/pulls?q=is%3Apr>
