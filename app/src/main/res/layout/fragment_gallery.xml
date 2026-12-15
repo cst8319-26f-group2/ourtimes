@@ -12,25 +12,27 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toTopOf="parent"
-        android:padding="6dp"
-        android:orientation="horizontal"
-        android:background="@color/design_default_color_error">
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:elevation="16dp"
+        android:orientation="vertical"
+        android:background="?android:attr/colorBackgroundFloating">
         <TextView
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_gravity="center"
             android:text="Image access has not been granted.\nYou won't be able to view existing images or add new ones."
-            android:textColor="@color/white"
-            android:layout_gravity="center" />
+            android:textColor="?android:attr/textColorPrimary" />
         <Button
             android:id="@+id/btn_permission_settings"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="0.5"
+            android:layout_marginTop="8dp"
             android:layout_gravity="center"
             android:text="Go to Settings" />
     </LinearLayout>
 
+    <!-- 16dp padding total (8dp item margin, 8dp RecyclerView padding) -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_memories_grid"
         android:layout_width="match_parent"
@@ -38,7 +40,10 @@
         app:layout_constraintTop_toBottomOf="@id/banner_no_perms"
         app:layout_constraintBottom_toBottomOf="parent"
         android:clipToPadding="false"
-        android:padding="6dp" />
+        android:padding="8dp"
+        app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+        app:spanCount="2"
+        tools:listitem="@layout/item_memory_grid" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_add_memory"
@@ -46,8 +51,11 @@
         android:layout_height="wrap_content"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_margin="20dp"
+        android:layout_margin="16dp"
         android:contentDescription="Add new memory"
-        android:src="@android:drawable/ic_input_add" />
+        android:src="@android:drawable/ic_input_add"
+        android:backgroundTint="?android:attr/colorForeground"
+        app:tint="?android:attr/colorBackground"
+        app:borderWidth="0dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

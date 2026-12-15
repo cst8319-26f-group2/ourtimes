@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_margin="6dp"
+    android:layout_margin="16dp"
     tools:context=".ui.edit.EditFragment">
 
     <EditText
@@ -15,7 +15,9 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/edit_btn_overflow"
-        android:layout_marginEnd="6dp"
+        android:layout_marginEnd="8dp"
+        android:paddingTop="0dp"
+        android:textSize="@dimen/text_size_title"
         android:hint="Title" />
 
     <RatingBar
@@ -25,9 +27,9 @@
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/edit_et_title"
         app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="4dp"
         android:numStars="5"
         android:isIndicator="false"
-        android:stepSize="1"
         android:progressTint="@color/rating"
         android:secondaryProgressTint="@color/rating_shadow" />
 
@@ -59,7 +61,7 @@
         app:layout_constraintTop_toBottomOf="@id/edit_rating"
         app:layout_constraintBottom_toBottomOf="@id/edit_guideline_image"
         app:layout_constraintStart_toStartOf="parent"
-        android:paddingVertical="6dp"
+        android:layout_marginTop="16dp"
         android:adjustViewBounds="true"
         android:scaleType="fitCenter"
         android:src="@drawable/placeholder" />
@@ -67,13 +69,13 @@
     <TextView
         android:id="@+id/edit_tv_date"
         android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         app:layout_constraintWidth_default="percent"
         app:layout_constraintWidth_percent=".5"
         app:layout_constraintTop_toBottomOf="@id/edit_imageView"
-        app:layout_constraintBottom_toBottomOf="@id/edit_et_location"
         app:layout_constraintStart_toStartOf="parent"
-        android:gravity="center_vertical"
+        android:layout_marginTop="16dp"
+        android:textSize="@dimen/text_size_body"
         tools:text="November 30, 2026" />
 
     <EditText
@@ -84,6 +86,10 @@
         app:layout_constraintWidth_percent=".5"
         app:layout_constraintTop_toBottomOf="@id/edit_imageView"
         app:layout_constraintStart_toEndOf="@id/edit_tv_date"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp"
+        android:paddingTop="0dp"
+        android:textSize="@dimen/text_size_body"
         android:textAlignment="textEnd"
         android:hint="Location" />
 
@@ -91,11 +97,12 @@
         android:id="@+id/edit_et_description"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/edit_et_location"
+        app:layout_constraintTop_toBottomOf="@id/edit_tv_date"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="16dp"
         android:gravity="top"
+        android:textSize="@dimen/text_size_body"
         android:hint="Description"
         tools:text="@tools:sample/lorem/random" />
 
