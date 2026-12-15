@@ -39,8 +39,10 @@
         app:layout_constraintTop_toBottomOf="@id/banner_no_perms"
         android:orientation="vertical">
 
+        <!-- TODO: Fix search autofocus on Android 7 -->
         <!-- Margin has the same effect as padding but prevents the elevation shadow from being clipped -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/search_bar"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             app:cardCornerRadius="24dp"

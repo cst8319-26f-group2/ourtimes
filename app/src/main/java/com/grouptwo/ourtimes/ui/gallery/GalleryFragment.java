@@ -62,6 +62,7 @@ public class GalleryFragment extends Fragment {
      *  and from there the variable is referenced instead of the view. */
     private int bannerPaddingTop = -1;
     private int fabMarginRight = -1;
+    private int searchMargin = -1;
     private int fabMarginBottom = -1;
 
     private String currentQuery = "";
@@ -164,30 +165,34 @@ public class GalleryFragment extends Fragment {
             /////////////////////////
             // FLOATING ACTION BAR //
             /////////////////////////
-            ViewGroup.MarginLayoutParams mlp =
+            ViewGroup.MarginLayoutParams fabMlp =
                     (ViewGroup.MarginLayoutParams) binding.fabAddMemory.getLayoutParams();
 
             if (fabMarginRight == -1) {
-                fabMarginRight = mlp.rightMargin;
+                fabMarginRight = fabMlp.rightMargin;
             }
             if (fabMarginBottom == -1) {
-                fabMarginBottom = mlp.bottomMargin;
+                fabMarginBottom = fabMlp.bottomMargin;
             }
 
             // Offset FAB to reduce chance of mis-taps w/ navbar
-            mlp.rightMargin = (bi.right + fabMarginRight);
-            mlp.bottomMargin = (bi.bottom + fabMarginBottom);
-            binding.fabAddMemory.setLayoutParams(mlp);
+            fabMlp.rightMargin = (bi.right + fabMarginRight);
+            fabMlp.bottomMargin = (bi.bottom + fabMarginBottom);
+            binding.fabAddMemory.setLayoutParams(fabMlp);
 
-            //////////////////
-            // RECYCLERVIEW //
-            //////////////////
-            binding.rvMemoriesGrid.setPadding(
-                    binding.rvMemoriesGrid.getPaddingLeft(),
-                    ti.top,
-                    binding.rvMemoriesGrid.getPaddingRight(),
-                    bi.bottom
-            );
+            ////////////////
+            // SEARCH BAR //
+            ////////////////
+            ViewGroup.MarginLayoutParams sbMlp =
+                    (ViewGroup.MarginLayoutParams) binding.searchBar.getLayoutParams();
+
+            if (searchMargin == -1) {
+                // Margin is the same all around but the top margin is what's being affected
+                searchMargin = sbMlp.topMargin;
+            }
+
+            sbMlp.topMargin = (ti.top + searchMargin);
+            binding.searchBar.setLayoutParams(sbMlp);
 
             return WindowInsetsCompat.CONSUMED;
         });
