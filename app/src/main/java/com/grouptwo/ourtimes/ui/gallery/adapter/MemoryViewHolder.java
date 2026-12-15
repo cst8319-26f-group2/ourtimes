@@ -17,7 +17,7 @@ import java.util.Date;
 import java.util.Locale;
 
 public class MemoryViewHolder extends RecyclerView.ViewHolder {
-    private String TAG = "MemoryViewHolder";
+    private static final String TAG = "MemoryViewHolder";
     private final ItemMemoryGridBinding binding;
 
     public MemoryViewHolder(@NonNull ItemMemoryGridBinding binding) {

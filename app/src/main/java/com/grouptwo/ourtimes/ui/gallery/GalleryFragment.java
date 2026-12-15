@@ -28,9 +28,21 @@ import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;
 public class GalleryFragment extends Fragment {
     private FragmentGalleryBinding binding;
     private MemoryGridAdapter adapter;
+
     private MemoryViewModel viewModel;
     private PermissionViewModel permissionViewModel;
+
     private NavController navController;
+
+
+    /* setOnApplyWindowInsetsListener can get called multiple times, it's not really explained why.
+     * It runs once on A17 but twice on A7, causing issues when calculating new padding or margins.
+     * To work around this I'm storing the base values here; the variable's value is checked,
+     *  and if it's -1 (uninitialised) the relevant value is then set,
+     *  and from there the variable is referenced instead of the view. */
+    private int bannerPaddingTop = -1;
+    private int fabMarginRight = -1;
+    private int fabMarginBottom = -1;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -53,6 +65,7 @@ public class GalleryFragment extends Fragment {
         navController = Navigation.findNavController(binding.getRoot());
 
         observePermission();
+        setupInsetsListener();
         setupBanner();
         setupRecyclerView();
         setupFloatingActionBar();
@@ -73,6 +86,69 @@ public class GalleryFragment extends Fragment {
         });
     }
 
+    // Applies insets in one go, Android 7 seems to have issues with multiple listeners
+    private void setupInsetsListener() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(),
+                (v, wi) -> {
+            int tiMask = WindowInsetsCompat.Type.statusBars()
+                    | WindowInsetsCompat.Type.displayCutout()
+                    | WindowInsetsCompat.Type.captionBar();
+            Insets ti = wi.getInsets(tiMask);
+
+            int biMask = WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.systemGestures()
+                    | WindowInsetsCompat.Type.mandatorySystemGestures()
+                    | WindowInsetsCompat.Type.tappableElement();
+            Insets bi = wi.getInsets(biMask);
+
+            ////////////
+            // BANNER //
+            ////////////
+            if (bannerPaddingTop == -1) {
+                bannerPaddingTop = binding.bannerNoPerms.getPaddingTop();
+            }
+
+            // Add top padding to perms banner, to account for the system status bar
+            int topPadding = (bannerPaddingTop + ti.top);
+            binding.bannerNoPerms.setPadding(
+                    binding.bannerNoPerms.getPaddingLeft(),
+                    topPadding,
+                    binding.bannerNoPerms.getPaddingRight(),
+                    binding.bannerNoPerms.getPaddingBottom()
+            );
+
+            /////////////////////////
+            // FLOATING ACTION BAR //
+            /////////////////////////
+            ViewGroup.MarginLayoutParams mlp =
+                    (ViewGroup.MarginLayoutParams) binding.fabAddMemory.getLayoutParams();
+
+            if (fabMarginRight == -1) {
+                fabMarginRight = mlp.rightMargin;
+            }
+            if (fabMarginBottom == -1) {
+                fabMarginBottom = mlp.bottomMargin;
+            }
+
+            // Offset FAB to reduce chance of mis-taps w/ navbar
+            mlp.rightMargin = (bi.right + fabMarginRight);
+            mlp.bottomMargin = (bi.bottom + fabMarginBottom);
+            binding.fabAddMemory.setLayoutParams(mlp);
+
+            //////////////////
+            // RECYCLERVIEW //
+            //////////////////
+            binding.rvMemoriesGrid.setPadding(
+                    binding.rvMemoriesGrid.getPaddingLeft(),
+                    ti.top,
+                    binding.rvMemoriesGrid.getPaddingRight(),
+                    bi.bottom
+            );
+
+            return WindowInsetsCompat.CONSUMED;
+        });
+    }
+
     // "No permissions" banner (warning message, settings button)
     private void setupBanner() {
         // Open app settings (incl. permissions) when button is clicked
@@ -80,21 +156,6 @@ public class GalleryFragment extends Fragment {
         Uri uri = Uri.fromParts("package", requireContext().getPackageName(), null);
         intent.setData(uri);
         binding.btnPermissionSettings.setOnClickListener(v -> startActivity(intent));
-
-        // Edge-to-edge
-        ViewCompat.setOnApplyWindowInsetsListener(binding.bannerNoPerms,
-                (v, wi) -> {
-            // Type mask, includes system bar and display cutout insets
-            int tiMask = WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout();
-            Insets insets = wi.getInsets(tiMask);
-
-            // Add top padding for status bar elements
-            int topPadding = (v.getPaddingTop() + insets.top);
-            v.setPadding(v.getPaddingLeft(), topPadding, v.getPaddingRight(), v.getPaddingBottom());
-
-            return WindowInsetsCompat.CONSUMED;
-        });
     }
 
     private void setupRecyclerView() {
@@ -102,46 +163,10 @@ public class GalleryFragment extends Fragment {
         adapter = new MemoryGridAdapter(this::navigateToEditMemory);
 
         binding.rvMemoriesGrid.setAdapter(adapter);
-
-        // Edge-to-edge
-        ViewCompat.setOnApplyWindowInsetsListener(binding.rvMemoriesGrid,
-                (v, wi) -> {
-            // Top padding ensures status bar is fully visible when the RV's at its default position
-            int tiMask = WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout();
-            Insets ti = wi.getInsets(tiMask);
-
-            // Bottom padding ensures the bottom items can be visible without overlapping the navbar
-            int biMask = WindowInsetsCompat.Type.systemGestures()
-                    | WindowInsetsCompat.Type.mandatorySystemGestures()
-                    | WindowInsetsCompat.Type.tappableElement();
-            Insets bi = wi.getInsets(biMask);
-
-            v.setPadding(v.getPaddingLeft(), ti.top, v.getPaddingRight(), bi.bottom);
-
-            return WindowInsetsCompat.CONSUMED;
-        });
     }
 
     private void setupFloatingActionBar() {
         binding.fabAddMemory.setOnClickListener(click -> navigateToCreateMemory());
-
-        // Edge-to-edge
-        ViewCompat.setOnApplyWindowInsetsListener(binding.fabAddMemory,
-                (v, wi) -> {
-            int biMask = WindowInsetsCompat.Type.systemGestures()
-                    | WindowInsetsCompat.Type.mandatorySystemGestures()
-                    | WindowInsetsCompat.Type.tappableElement();
-            Insets insets = wi.getInsets(biMask);
-
-            // Offset FAB to reduce chance of mistaps w/ navbar
-            ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-            mlp.rightMargin = (insets.right + mlp.rightMargin);
-            mlp.bottomMargin = (insets.bottom + mlp.bottomMargin);
-            v.setLayoutParams(mlp);
-
-            return WindowInsetsCompat.CONSUMED;
-        });
     }
 
     // Memories come from Room through the ViewModel. LiveData re-emits whenever the table changes,

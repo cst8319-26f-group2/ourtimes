@@ -4,4 +4,6 @@
     <color name="white">#FFFFFFFF</color>
     <color name="rating">#fed430</color>
     <color name="rating_shadow">#faa522</color>
+    <color name="translucency_light">#80000000</color>
+    <color name="translucency_dark">#80ffffff</color>
 </resources>

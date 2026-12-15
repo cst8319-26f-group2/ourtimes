@@ -21,7 +21,7 @@ import com.grouptwo.ourtimes.ui.DetailEditBase;
 
 public class DetailFragment extends DetailEditBase {
     // For logcat
-    private String TAG = "DetailFragment";
+    private static final String TAG = "DetailFragment";
 
     private FragmentDetailBinding binding;
     private NavController navController;

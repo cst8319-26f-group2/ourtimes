@@ -36,6 +36,8 @@ public abstract class DetailEditBase extends Fragment {
     //  simplifying synchronous calls (view setting)
     protected boolean permissionsGranted = false;
 
+    private int rootTopMargin = -1;
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -50,12 +52,17 @@ public abstract class DetailEditBase extends Fragment {
     // Adds top margin to make space for the system's status bar
     protected void setInsets(View root) {
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, wi) -> {
-            int tiMask = WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout();
+            int tiMask = WindowInsetsCompat.Type.statusBars()
+                    | WindowInsetsCompat.Type.displayCutout()
+                    | WindowInsetsCompat.Type.captionBar();
             Insets insets = wi.getInsets(tiMask);
 
             ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-            mlp.topMargin = (insets.top + mlp.topMargin);
+            if (rootTopMargin == -1) {
+                rootTopMargin = mlp.topMargin;
+            }
+
+            mlp.topMargin = (insets.top + rootTopMargin);
             v.setLayoutParams(mlp);
 
             return WindowInsetsCompat.CONSUMED;

@@ -37,7 +37,7 @@ import java.util.Locale;
 // See DetailFragment for bulk of improvement notes
 public class EditFragment extends DetailEditBase {
     // For logcat
-    private String TAG = "EditFragment";
+    private static final String TAG = "EditFragment";
 
     private String chosenImageUri = null;
 

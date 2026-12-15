@@ -5,15 +5,16 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.util.Log;
 import android.view.ViewGroup;
-import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -25,6 +26,8 @@ import com.grouptwo.ourtimes.databinding.ActivityMainBinding;
 import com.grouptwo.ourtimes.ui.viewmodel.PermissionViewModel;
 
 public class MainActivity extends AppCompatActivity {
+    private static final String TAG = "MainActivity";
+
     private ActivityMainBinding binding;
     private NavController navController;
     private PermissionViewModel permissionViewModel;
@@ -41,6 +44,18 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
+
+        boolean darkModeEnabled = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+
+        //int translucency = Color.argb(128, 255, 255, 255);
+        if (shouldDrawTranslucentNavbar()) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            int translucency = darkModeEnabled
+                    ? ContextCompat.getColor(this, R.color.translucency_dark)
+                    : ContextCompat.getColor(this, R.color.translucency_light);
+            getWindow().setNavigationBarColor(translucency);
+        }
 
         permissionViewModel = new ViewModelProvider(this).get(PermissionViewModel.class);
 
@@ -63,10 +78,9 @@ public class MainActivity extends AppCompatActivity {
         //  Maybe a navbar scrim if using the 3-button layout as well...
 
         // If user has light mode enabled, make the status bar icons dark
-        if ((getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-            == Configuration.UI_MODE_NIGHT_NO) {
-            Window w = getWindow();
-            WindowCompat.getInsetsController(w, w.getDecorView()).setAppearanceLightStatusBars(true);
+        if (!darkModeEnabled) {
+            WindowCompat.getInsetsController(getWindow(),
+                    getWindow().getDecorView()).setAppearanceLightStatusBars(true);
         }
 
         // Set up nav guard, ensuring taps around the navbar don't fall through to the app
@@ -109,6 +123,23 @@ public class MainActivity extends AppCompatActivity {
             permissionViewModel.setGranted(true);
         } else {
             requestPermissionLauncher.launch(permission);
+        }
+    }
+
+    // Adapted from https://stackoverflow.com/a/79673074
+    private boolean shouldDrawTranslucentNavbar() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            // Android 7 or 8, gesture navigation didn't exist yet
+            return true;
+        }
+        try {
+            // 0 = 3-button, 1 = 2-button, 2 = gesture
+            int navMode = Settings.Secure.getInt(getApplicationContext().getContentResolver(), "navigation_mode");
+            return (navMode == 0 || navMode == 1);
+        } catch (Settings.SettingNotFoundException e) {
+            Log.e(TAG, "Couldn't get navigation mode: setting not found.");
+            // A translucent navbar is safer than an illegible navbar
+            return true;
         }
     }
 }
