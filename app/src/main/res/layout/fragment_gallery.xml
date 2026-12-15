@@ -31,15 +31,17 @@
             android:text="Go to Settings" />
     </LinearLayout>
 
-    <!-- NEW CODE -->
+    <!-- 'focusable' and 'focusableInTouchMode' prevent autofocus,
+            preventing the keyboard from auto-popping on app launch in Android 7 -->
     <LinearLayout
         android:id="@+id/layout_search_filter"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/banner_no_perms"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:focusable="true"
+        android:focusableInTouchMode="true">
 
-        <!-- TODO: Fix search autofocus on Android 7 -->
         <!-- Margin has the same effect as padding but prevents the elevation shadow from being clipped -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/search_bar"
