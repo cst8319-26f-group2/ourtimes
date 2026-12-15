@@ -98,6 +98,7 @@
                     android:layout_marginHorizontal="4dp"
                     android:background="#E2E8F0" />
 
+                <!-- TODO: Fix improper tint in dark mode -->
                 <ImageButton
                     android:id="@+id/btn_filter_rating"
                     android:layout_width="36dp"
@@ -114,6 +115,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:layout_marginHorizontal="8dp"
             android:clipToPadding="false"
             android:scrollbars="none"
             android:visibility="gone">
@@ -127,7 +129,6 @@
         </HorizontalScrollView>
 
     </LinearLayout>
-    <!-- END OF NEW CODE -->
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_memories_grid"
