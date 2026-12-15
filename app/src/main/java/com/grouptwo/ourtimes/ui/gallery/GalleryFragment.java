@@ -112,6 +112,7 @@ public class GalleryFragment extends Fragment {
         setupInsetsListener();
         setupSearchAndFilter();
         setupBanner();
+        setupSearchAndFilter();
         setupRecyclerView();
         setupFloatingActionBar();
         observeMemories();
@@ -245,6 +246,126 @@ public class GalleryFragment extends Fragment {
         binding.btnPermissionSettings.setOnClickListener(v -> startActivity(intent));
     }
 
+    private void setupSearchAndFilter() {
+        binding.etSearchMemories.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void afterTextChanged(Editable editable) {}
+
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                currentQuery = charSequence != null ? charSequence.toString().trim() : "";
+                binding.btnClearSearch.setVisibility(currentQuery.isEmpty() ? View.GONE : View.VISIBLE);
+                applyFilters();
+            }
+        });
+
+        binding.etSearchMemories.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId != EditorInfo.IME_ACTION_SEARCH) {
+                return false;
+            }
+
+            InputMethodManager imm = (InputMethodManager) this.requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+
+            if (imm != null) {
+                imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+            }
+
+            v.clearFocus();
+            return true;
+        });
+
+        binding.btnClearSearch.setOnClickListener(v -> binding.etSearchMemories.setText(""));
+        binding.btnFilterRating.setOnClickListener(this::showRatingFilterDialog);
+
+        this.updateRatingFilterUI();
+    }
+
+    private void showRatingFilterDialog(View anchor) {
+        final int[] ratingValues = {5, 4, 3, 2, 1};
+        final String[] ratingLabels = {"5★", "4★", "3★", "2★", "1★"};
+
+        final boolean[] checkedItems = new boolean[ratingValues.length];
+        final Set<Integer> pendingSelection = new TreeSet<>(Collections.reverseOrder());
+
+        pendingSelection.addAll(selectedRatings);
+
+        for (int i = 0; i < ratingValues.length; i++) {
+            checkedItems[i] = pendingSelection.contains(ratingValues[i]);
+        }
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Filter by Star Rating")
+                .setMultiChoiceItems(ratingLabels, checkedItems, (dialog, which, isChecked) -> {
+                    if (isChecked) {
+                        pendingSelection.add(ratingValues[which]);
+                    } else {
+                        pendingSelection.remove(ratingValues[which]);
+                    }
+                })
+                .setPositiveButton("Apply", (dialog, which) -> {
+                    this.selectedRatings.clear();
+
+                    if (pendingSelection.size() < ratingValues.length) {
+                        selectedRatings.addAll(pendingSelection);
+                    }
+
+                    updateRatingFilterUI();
+                    applyFilters();
+                })
+                .setNeutralButton("Clear All", (dialog, which) -> {
+                    this.selectedRatings.clear();
+
+                    updateRatingFilterUI();
+                    applyFilters();
+                })
+                .show();
+    }
+
+    private void updateRatingFilterUI() {
+        binding.chipGroupActiveRatings.removeAllViews();
+
+        if (this.selectedRatings.isEmpty()) {
+            binding.scrollActiveRatingFilters.setVisibility(View.GONE);
+            binding.btnFilterRating.setColorFilter(Color.parseColor("#5C6470"));
+            return;
+        }
+
+        binding.scrollActiveRatingFilters.setVisibility(View.VISIBLE);
+        binding.btnFilterRating.setColorFilter(Color.parseColor("#1A1C1E"));
+
+        int darkColor = Color.parseColor("#1A1C1E");
+
+        for (int rating : this.selectedRatings) {
+            Chip chip = new Chip(requireContext());
+
+            chip.setText(String.format(Locale.getDefault(), "%d★", rating));
+            chip.setTextColor(Color.WHITE);
+            chip.setTextSize(12f);
+
+            chip.setChipBackgroundColor(ColorStateList.valueOf(darkColor));
+            chip.setChipStrokeWidth(0f);
+            chip.setChipCornerRadius(dpToPx(16, getResources().getDisplayMetrics()));
+            chip.setChipMinHeight(dpToPx(32, getResources().getDisplayMetrics()));
+
+            chip.setEnsureMinTouchTargetSize(false);
+            chip.setCloseIconVisible(true);
+            chip.setCloseIconTint(ColorStateList.valueOf(Color.WHITE));
+            chip.setCloseIconSize(dpToPx(14, getResources().getDisplayMetrics()));
+            chip.setClickable(false);
+
+            chip.setOnCloseIconClickListener(v -> {
+                this.selectedRatings.remove(rating);
+                updateRatingFilterUI();
+                applyFilters();
+            });
+
+            binding.chipGroupActiveRatings.addView(chip);
+        }
+    }
+
     private void setupRecyclerView() {
         binding.rvMemoriesGrid.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         adapter = new MemoryGridAdapter(this::navigateToEditMemory);
@@ -275,6 +396,39 @@ public class GalleryFragment extends Fragment {
                 viewModel.clearError();
             }
         });
+    }
+
+    private void applyFilters() {
+        if (binding == null) {
+            return;
+        }
+
+        String query = currentQuery.toLowerCase(Locale.getDefault());
+        List<MemoryEntity> filtered = new ArrayList<>();
+
+        for (MemoryEntity memory : memories) {
+            if (!selectedRatings.isEmpty() && !selectedRatings.contains(memory.rating)) {
+                continue;
+            }
+
+            if (!query.isEmpty() && !matchesQuery(memory, query)) {
+                continue;
+            }
+
+            filtered.add(memory);
+        }
+
+        adapter.setItems(MemoryGalleryItem.fromEntities(filtered));
+
+        boolean noMatches = filtered.isEmpty() && !memories.isEmpty();
+        binding.tvEmptyFilter.setVisibility(noMatches ? View.VISIBLE : View.GONE);
+        binding.rvMemoriesGrid.setVisibility(noMatches ? View.GONE : View.VISIBLE);
+    }
+
+    private boolean matchesQuery(MemoryEntity memory, String query) {
+        return (memory.title != null && memory.title.toLowerCase(Locale.getDefault()).contains(query))
+                || (memory.description != null && memory.description.toLowerCase(Locale.getDefault()).contains(query))
+                || (memory.location != null && memory.location.toLowerCase(Locale.getDefault()).contains(query));
     }
 
     private void navigateToCreateMemory() {
