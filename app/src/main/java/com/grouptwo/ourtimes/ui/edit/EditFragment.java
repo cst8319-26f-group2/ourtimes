@@ -56,6 +56,8 @@ public class EditFragment extends DetailEditBase {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        setInsets(binding.getRoot());
+
         permissionViewModel.isGranted().observe(getViewLifecycleOwner(), this::updatePerms);
 
         // Args contain the memory ID, or '0' if creating a new memory.

@@ -5,6 +5,8 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -38,6 +40,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WindowCompat.enableEdgeToEdge(getWindow());
 
         permissionViewModel = new ViewModelProvider(this).get(PermissionViewModel.class);
 
@@ -56,25 +59,25 @@ public class MainActivity extends AppCompatActivity {
             finishAndRemoveTask();
         }
 
-        // Android 15+ forces edge-to-edge; bit hacky, bit inelegant, but this code quickly manages that.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            // If user has light mode enabled, make the status bar icons dark
-            if ((getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                    == Configuration.UI_MODE_NIGHT_NO) {
-                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                        .setAppearanceLightStatusBars(true);
-            }
+        // TODO: Can I implement a status bar 'scrim' (translucent background) to ensure legibility?
+        //  Maybe a navbar scrim if using the 3-button layout as well...
 
-            // https://developer.android.com/develop/ui/views/layout/edge-to-edge#system-bars-insets
-            ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
-                Insets bars = insets.getInsets(
-                        WindowInsetsCompat.Type.systemBars()
-                                | WindowInsetsCompat.Type.displayCutout()
-                );
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return WindowInsetsCompat.CONSUMED;
-            });
+        // If user has light mode enabled, make the status bar icons dark
+        if ((getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+            == Configuration.UI_MODE_NIGHT_NO) {
+            Window w = getWindow();
+            WindowCompat.getInsetsController(w, w.getDecorView()).setAppearanceLightStatusBars(true);
         }
+
+        // Set up nav guard, ensuring taps around the navbar don't fall through to the app
+        ViewCompat.setOnApplyWindowInsetsListener(binding.navGuard,
+                (v, wi) -> {
+            int bottom = wi.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+            ViewGroup.LayoutParams lp = v.getLayoutParams();
+            lp.height = bottom;
+            v.setLayoutParams(lp);
+            return WindowInsetsCompat.CONSUMED;
+        });
 
         // Check for image-reading permission, request if need be
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {

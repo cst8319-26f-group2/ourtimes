@@ -37,6 +37,8 @@ public class DetailFragment extends DetailEditBase {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        setInsets(binding.getRoot());
+
         navController = Navigation.findNavController(binding.getRoot());
 
         // Args contain the ID of the memory we're viewing.

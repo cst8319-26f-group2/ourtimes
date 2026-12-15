@@ -4,10 +4,15 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -41,6 +46,21 @@ public abstract class DetailEditBase extends Fragment {
     // Functions that must be implemented
     protected abstract void updatePerms(boolean granted);
     protected abstract void setViews(MemoryEntity memory);
+
+    // Adds top margin to make space for the system's status bar
+    protected void setInsets(View root) {
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, wi) -> {
+            int tiMask = WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout();
+            Insets insets = wi.getInsets(tiMask);
+
+            ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            mlp.topMargin = (insets.top + mlp.topMargin);
+            v.setLayoutParams(mlp);
+
+            return WindowInsetsCompat.CONSUMED;
+        });
+    }
 
     protected void exitFragment() {
         FragmentManager fm = getParentFragmentManager();

@@ -11,6 +11,9 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
@@ -52,7 +55,7 @@ public class GalleryFragment extends Fragment {
         observePermission();
         setupBanner();
         setupRecyclerView();
-        setupNavigationHooks();
+        setupFloatingActionBar();
         observeMemories();
     }
 
@@ -77,6 +80,21 @@ public class GalleryFragment extends Fragment {
         Uri uri = Uri.fromParts("package", requireContext().getPackageName(), null);
         intent.setData(uri);
         binding.btnPermissionSettings.setOnClickListener(v -> startActivity(intent));
+
+        // Edge-to-edge
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bannerNoPerms,
+                (v, wi) -> {
+            // Type mask, includes system bar and display cutout insets
+            int tiMask = WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout();
+            Insets insets = wi.getInsets(tiMask);
+
+            // Add top padding for status bar elements
+            int topPadding = (v.getPaddingTop() + insets.top);
+            v.setPadding(v.getPaddingLeft(), topPadding, v.getPaddingRight(), v.getPaddingBottom());
+
+            return WindowInsetsCompat.CONSUMED;
+        });
     }
 
     private void setupRecyclerView() {
@@ -84,10 +102,46 @@ public class GalleryFragment extends Fragment {
         adapter = new MemoryGridAdapter(this::navigateToEditMemory);
 
         binding.rvMemoriesGrid.setAdapter(adapter);
+
+        // Edge-to-edge
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rvMemoriesGrid,
+                (v, wi) -> {
+            // Top padding ensures status bar is fully visible when the RV's at its default position
+            int tiMask = WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout();
+            Insets ti = wi.getInsets(tiMask);
+
+            // Bottom padding ensures the bottom items can be visible without overlapping the navbar
+            int biMask = WindowInsetsCompat.Type.systemGestures()
+                    | WindowInsetsCompat.Type.mandatorySystemGestures()
+                    | WindowInsetsCompat.Type.tappableElement();
+            Insets bi = wi.getInsets(biMask);
+
+            v.setPadding(v.getPaddingLeft(), ti.top, v.getPaddingRight(), bi.bottom);
+
+            return WindowInsetsCompat.CONSUMED;
+        });
     }
 
-    private void setupNavigationHooks() {
+    private void setupFloatingActionBar() {
         binding.fabAddMemory.setOnClickListener(click -> navigateToCreateMemory());
+
+        // Edge-to-edge
+        ViewCompat.setOnApplyWindowInsetsListener(binding.fabAddMemory,
+                (v, wi) -> {
+            int biMask = WindowInsetsCompat.Type.systemGestures()
+                    | WindowInsetsCompat.Type.mandatorySystemGestures()
+                    | WindowInsetsCompat.Type.tappableElement();
+            Insets insets = wi.getInsets(biMask);
+
+            // Offset FAB to reduce chance of mistaps w/ navbar
+            ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            mlp.rightMargin = (insets.right + mlp.rightMargin);
+            mlp.bottomMargin = (insets.bottom + mlp.bottomMargin);
+            v.setLayoutParams(mlp);
+
+            return WindowInsetsCompat.CONSUMED;
+        });
     }
 
     // Memories come from Room through the ViewModel. LiveData re-emits whenever the table changes,
