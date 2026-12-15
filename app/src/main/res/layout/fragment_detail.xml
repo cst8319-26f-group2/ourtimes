@@ -26,7 +26,9 @@
         app:layout_constraintTop_toBottomOf="@id/detail_tv_title"
         app:layout_constraintStart_toStartOf="parent"
         android:numStars="5"
-        android:isIndicator="true" />
+        android:isIndicator="true"
+        android:progressTint="@color/rating"
+        android:secondaryProgressTint="@color/rating_shadow" />
 
     <ImageButton
         android:id="@+id/detail_btn_overflow"
@@ -37,6 +39,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/baseline_more_vert_24"
+        app:tint="?android:attr/colorForeground"
         android:contentDescription="Menu button" />
 
     <androidx.constraintlayout.widget.Guideline

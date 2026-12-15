@@ -27,7 +27,9 @@
         app:layout_constraintStart_toStartOf="parent"
         android:numStars="5"
         android:isIndicator="false"
-        android:stepSize="1" />
+        android:stepSize="1"
+        android:progressTint="@color/rating"
+        android:secondaryProgressTint="@color/rating_shadow" />
 
     <ImageButton
         android:id="@+id/edit_btn_overflow"
@@ -38,6 +40,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/baseline_more_vert_24"
+        app:tint="?android:attr/colorForeground"
         android:contentDescription="Menu button" />
 
     <androidx.constraintlayout.widget.Guideline

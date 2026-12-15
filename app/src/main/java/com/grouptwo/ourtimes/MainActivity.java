@@ -2,6 +2,7 @@ package com.grouptwo.ourtimes;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.widget.Toast;
@@ -57,9 +58,12 @@ public class MainActivity extends AppCompatActivity {
 
         // Android 15+ forces edge-to-edge; bit hacky, bit inelegant, but this code quickly manages that.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            // Make status bar use dark icons (they're effectively invisible without this code)
-            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                    .setAppearanceLightStatusBars(true);
+            // If user has light mode enabled, make the status bar icons dark
+            if ((getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                    == Configuration.UI_MODE_NIGHT_NO) {
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                        .setAppearanceLightStatusBars(true);
+            }
 
             // https://developer.android.com/develop/ui/views/layout/edge-to-edge#system-bars-insets
             ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
@@ -87,7 +91,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-
         String permission = (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) ?
                 Manifest.permission.READ_EXTERNAL_STORAGE : Manifest.permission.READ_MEDIA_IMAGES;
 
