@@ -74,9 +74,6 @@ public class MainActivity extends AppCompatActivity {
             finishAndRemoveTask();
         }
 
-        // TODO: Can I implement a status bar 'scrim' (translucent background) to ensure legibility?
-        //  Maybe a navbar scrim if using the 3-button layout as well...
-
         // If user has light mode enabled, make the status bar icons dark
         if (!darkModeEnabled) {
             WindowCompat.getInsetsController(getWindow(),

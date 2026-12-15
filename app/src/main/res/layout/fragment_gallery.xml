@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     tools:context=".ui.gallery.GalleryFragment">
 
-    <!-- TODO: Adjust styling, maybe wording -->
     <LinearLayout
         android:id="@+id/banner_no_perms"
         android:layout_width="match_parent"
