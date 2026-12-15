@@ -1,5 +1,7 @@
 package com.grouptwo.ourtimes.ui.gallery;
 
+import static androidx.core.util.TypedValueCompat.dpToPx;
+
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -20,12 +22,21 @@ import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.GridLayoutManager;
 
+import com.grouptwo.ourtimes.data.entity.MemoryEntity;
 import com.grouptwo.ourtimes.ui.viewmodel.PermissionViewModel;
 import com.grouptwo.ourtimes.databinding.FragmentGalleryBinding;
 import com.grouptwo.ourtimes.ui.gallery.adapter.MemoryGridAdapter;
 import com.grouptwo.ourtimes.ui.viewmodel.MemoryViewModel;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
 public class GalleryFragment extends Fragment {
+    private static final String KEY_SELECTED_RATINGS = "selected_ratings";
+
     private FragmentGalleryBinding binding;
     private MemoryGridAdapter adapter;
 
@@ -33,7 +44,6 @@ public class GalleryFragment extends Fragment {
     private PermissionViewModel permissionViewModel;
 
     private NavController navController;
-
 
     /* setOnApplyWindowInsetsListener can get called multiple times, it's not really explained why.
      * It runs once on A17 but twice on A7, causing issues when calculating new padding or margins.
@@ -44,11 +54,35 @@ public class GalleryFragment extends Fragment {
     private int fabMarginRight = -1;
     private int fabMarginBottom = -1;
 
+    private final List<MemoryEntity> memories;
+    private final Set<Integer> selectedRatings;
+
+    public GalleryFragment() {
+        memories = new ArrayList<>();
+        selectedRatings = new TreeSet<>(Collections.reverseOrder());
+    }
+
+    private String currentQuery = "";
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(MemoryViewModel.class);
         permissionViewModel = new ViewModelProvider(requireActivity()).get(PermissionViewModel.class);
+
+        if (savedInstanceState != null) {
+            ArrayList<Integer> savedRatings = savedInstanceState.getIntegerArrayList(KEY_SELECTED_RATINGS);
+
+            if (savedRatings != null) {
+                selectedRatings.addAll(savedRatings);
+            }
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putIntegerArrayList(KEY_SELECTED_RATINGS, new ArrayList<>(selectedRatings));
     }
 
     @Nullable
@@ -67,6 +101,7 @@ public class GalleryFragment extends Fragment {
         observePermission();
         setupInsetsListener();
         setupBanner();
+        setupSearchAndFilter();
         setupRecyclerView();
         setupFloatingActionBar();
         observeMemories();
@@ -156,6 +191,9 @@ public class GalleryFragment extends Fragment {
         Uri uri = Uri.fromParts("package", requireContext().getPackageName(), null);
         intent.setData(uri);
         binding.btnPermissionSettings.setOnClickListener(v -> startActivity(intent));
+    }
+
+    private void setupSearchAndFilter() {
     }
 
     private void setupRecyclerView() {
