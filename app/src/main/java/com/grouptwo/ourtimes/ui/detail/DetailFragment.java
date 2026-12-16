@@ -88,6 +88,11 @@ public class DetailFragment extends DetailEditBase {
 
     @Override
     protected void setViews(MemoryEntity memory) {
+        // The memory has been deleted and we're navigating away from the Fragment
+        if (memory == null) {
+            return;
+        }
+
         if (!TextUtils.equals(binding.detailTvTitle.getText(), memory.title)) {
             binding.detailTvTitle.setText(memory.title);
         }
