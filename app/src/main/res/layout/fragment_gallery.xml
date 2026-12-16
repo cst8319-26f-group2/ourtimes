@@ -95,7 +95,7 @@
                     android:layout_width="1dp"
                     android:layout_height="24dp"
                     android:layout_marginHorizontal="4dp"
-                    android:background="?android:attr/textColorSecondary" />
+                    android:background="@drawable/divider" />
 
                 <!-- TODO: Fix improper tint in dark mode -->
                 <ImageButton
