@@ -63,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
 
         // If user has light mode enabled, make the status bar icons dark
         if ((getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES) {
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_NO) {
             WindowCompat.getInsetsController(getWindow(),
                     getWindow().getDecorView()).setAppearanceLightStatusBars(true);
         }
