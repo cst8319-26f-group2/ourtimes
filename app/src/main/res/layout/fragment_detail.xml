@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_margin="6dp"
+    android:layout_margin="16dp"
     tools:context=".ui.detail.DetailFragment">
 
     <TextView
@@ -15,7 +15,8 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/detail_btn_overflow"
-        android:layout_marginEnd="6dp"
+        android:layout_marginEnd="8dp"
+        android:textSize="@dimen/text_size_title"
         tools:text="Title Example" />
 
     <RatingBar
@@ -25,8 +26,11 @@
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/detail_tv_title"
         app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="4dp"
         android:numStars="5"
-        android:isIndicator="true" />
+        android:isIndicator="true"
+        android:progressTint="@color/rating"
+        android:secondaryProgressTint="@color/rating_shadow" />
 
     <ImageButton
         android:id="@+id/detail_btn_overflow"
@@ -37,6 +41,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/baseline_more_vert_24"
+        app:tint="?android:attr/colorForeground"
         android:contentDescription="Menu button" />
 
     <androidx.constraintlayout.widget.Guideline
@@ -55,7 +60,7 @@
         app:layout_constraintTop_toBottomOf="@id/detail_rating"
         app:layout_constraintBottom_toBottomOf="@id/detail_guideline_image"
         app:layout_constraintStart_toStartOf="parent"
-        android:paddingVertical="6dp"
+        android:layout_marginTop="16dp"
         android:adjustViewBounds="true"
         android:scaleType="fitCenter"
         android:src="@drawable/placeholder" />
@@ -68,6 +73,7 @@
         app:layout_constraintWidth_percent=".5"
         app:layout_constraintTop_toBottomOf="@id/detail_imageView"
         app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="16dp"
         tools:text="November 30, 2026" />
 
     <TextView
@@ -78,6 +84,7 @@
         app:layout_constraintWidth_percent=".5"
         app:layout_constraintTop_toBottomOf="@id/detail_imageView"
         app:layout_constraintStart_toEndOf="@id/detail_tv_date"
+        android:layout_marginTop="16dp"
         android:textAlignment="textEnd"
         tools:text="@tools:sample/cities" />
 
@@ -88,7 +95,7 @@
         app:layout_constraintTop_toBottomOf="@id/detail_tv_date"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="16dp"
         tools:text="@tools:sample/lorem/random" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

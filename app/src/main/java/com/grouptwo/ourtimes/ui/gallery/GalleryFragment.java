@@ -20,6 +20,9 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
@@ -46,9 +49,23 @@ public class GalleryFragment extends Fragment {
 
     private FragmentGalleryBinding binding;
     private MemoryGridAdapter adapter;
+
     private MemoryViewModel viewModel;
     private PermissionViewModel permissionViewModel;
+
     private NavController navController;
+
+    /* setOnApplyWindowInsetsListener can get called multiple times, it's not really explained why.
+     * It runs once on A17 but twice on A7, causing issues when calculating new padding or margins.
+     * To work around this I'm storing the base values here; the variable's value is checked,
+     *  and if it's -1 (uninitialised) the relevant value is then set,
+     *  and from there the variable is referenced instead of the view. */
+    private int bannerPaddingTop = -1;
+    private int fabMarginRight = -1;
+    private int searchMargin = -1;
+    private int fabMarginBottom = -1;
+
+    private String currentQuery = "";
 
     private final List<MemoryEntity> memories;
     private final Set<Integer> selectedRatings;
@@ -58,8 +75,6 @@ public class GalleryFragment extends Fragment {
         this.selectedRatings = new TreeSet<>(Collections.reverseOrder());
     }
 
-    private String currentQuery = "";
-
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,9 +83,8 @@ public class GalleryFragment extends Fragment {
 
         if (savedInstanceState != null) {
             ArrayList<Integer> savedRatings = savedInstanceState.getIntegerArrayList(KEY_SELECTED_RATINGS);
-
             if (savedRatings != null) {
-                this.selectedRatings.addAll(savedRatings);
+                selectedRatings.addAll(savedRatings);
             }
         }
     }
@@ -78,7 +92,7 @@ public class GalleryFragment extends Fragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putIntegerArrayList(KEY_SELECTED_RATINGS, new ArrayList<>(this.selectedRatings));
+        outState.putIntegerArrayList(KEY_SELECTED_RATINGS, new ArrayList<>(selectedRatings));
     }
 
     @Nullable
@@ -95,10 +109,11 @@ public class GalleryFragment extends Fragment {
         navController = Navigation.findNavController(binding.getRoot());
 
         observePermission();
-        setupBanner();
+        setupInsetsListener();
         setupSearchAndFilter();
+        setupBanner();
         setupRecyclerView();
-        setupNavigationHooks();
+        setupFloatingActionBar();
         observeMemories();
     }
 
@@ -116,37 +131,96 @@ public class GalleryFragment extends Fragment {
         });
     }
 
-    // "No permissions" banner (warning message, settings button)
-    private void setupBanner() {
-        // Open app settings (incl. permissions) when button is clicked
-        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-        Uri uri = Uri.fromParts("package", requireContext().getPackageName(), null);
-        intent.setData(uri);
-        binding.btnPermissionSettings.setOnClickListener(v -> startActivity(intent));
+    // Applies insets in one go, Android 7 seems to have issues with multiple listeners
+    private void setupInsetsListener() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(),
+                (v, wi) -> {
+            int tiMask = WindowInsetsCompat.Type.statusBars()
+                    | WindowInsetsCompat.Type.displayCutout()
+                    | WindowInsetsCompat.Type.captionBar();
+            Insets ti = wi.getInsets(tiMask);
+
+            int biMask = WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.systemGestures()
+                    | WindowInsetsCompat.Type.mandatorySystemGestures()
+                    | WindowInsetsCompat.Type.tappableElement();
+            Insets bi = wi.getInsets(biMask);
+
+            ////////////
+            // BANNER //
+            ////////////
+            if (bannerPaddingTop == -1) {
+                bannerPaddingTop = binding.bannerNoPerms.getPaddingTop();
+            }
+
+            // Add top padding to perms banner, to account for the system status bar
+            int topPadding = (bannerPaddingTop + ti.top);
+            binding.bannerNoPerms.setPadding(
+                    binding.bannerNoPerms.getPaddingLeft(),
+                    topPadding,
+                    binding.bannerNoPerms.getPaddingRight(),
+                    binding.bannerNoPerms.getPaddingBottom()
+            );
+
+            /////////////////////////
+            // FLOATING ACTION BAR //
+            /////////////////////////
+            ViewGroup.MarginLayoutParams fabMlp =
+                    (ViewGroup.MarginLayoutParams) binding.fabAddMemory.getLayoutParams();
+
+            if (fabMarginRight == -1) {
+                fabMarginRight = fabMlp.rightMargin;
+            }
+            if (fabMarginBottom == -1) {
+                fabMarginBottom = fabMlp.bottomMargin;
+            }
+
+            // Offset FAB to reduce chance of mis-taps w/ navbar
+            fabMlp.rightMargin = (bi.right + fabMarginRight);
+            fabMlp.bottomMargin = (bi.bottom + fabMarginBottom);
+            binding.fabAddMemory.setLayoutParams(fabMlp);
+
+            ////////////////
+            // SEARCH BAR //
+            ////////////////
+            ViewGroup.MarginLayoutParams sbMlp =
+                    (ViewGroup.MarginLayoutParams) binding.searchBar.getLayoutParams();
+
+            if (searchMargin == -1) {
+                // Margin is the same all around but the top margin is what's being affected
+                searchMargin = sbMlp.topMargin;
+            }
+
+            sbMlp.topMargin = (ti.top + searchMargin);
+            binding.searchBar.setLayoutParams(sbMlp);
+
+            return WindowInsetsCompat.CONSUMED;
+        });
     }
 
     private void setupSearchAndFilter() {
         binding.etSearchMemories.addTextChangedListener(new TextWatcher() {
             @Override
-            public void afterTextChanged(Editable editable) {}
+            public void afterTextChanged(Editable s) {}
 
             @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
             @Override
-            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                currentQuery = charSequence != null ? charSequence.toString().trim() : "";
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                currentQuery = s != null ? s.toString().trim() : "";
                 binding.btnClearSearch.setVisibility(currentQuery.isEmpty() ? View.GONE : View.VISIBLE);
                 applyFilters();
             }
         });
 
-        binding.etSearchMemories.setOnEditorActionListener((v, actionId, event) -> {
+        binding.etSearchMemories.setOnEditorActionListener((v, actionId, e) -> {
             if (actionId != EditorInfo.IME_ACTION_SEARCH) {
                 return false;
             }
 
-            InputMethodManager imm = (InputMethodManager) this.requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+            InputMethodManager imm = (InputMethodManager)
+                    requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
 
             if (imm != null) {
                 imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
@@ -156,10 +230,60 @@ public class GalleryFragment extends Fragment {
             return true;
         });
 
-        binding.btnClearSearch.setOnClickListener(v -> binding.etSearchMemories.setText(""));
-        binding.btnFilterRating.setOnClickListener(this::showRatingFilterDialog);
+            binding.btnClearSearch.setOnClickListener(v -> binding.etSearchMemories.setText(""));
+            binding.btnFilterRating.setOnClickListener(this::showRatingFilterDialog);
 
-        this.updateRatingFilterUI();
+            updateRatingFilterUI();
+    }
+
+    // "No permissions" banner (warning message, settings button)
+    private void setupBanner() {
+        // Open app settings (incl. permissions) when button is clicked
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        Uri uri = Uri.fromParts("package", requireContext().getPackageName(), null);
+        intent.setData(uri);
+        binding.btnPermissionSettings.setOnClickListener(v -> startActivity(intent));
+    }
+
+    private void setupRecyclerView() {
+        binding.rvMemoriesGrid.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        adapter = new MemoryGridAdapter(this::navigateToEditMemory);
+
+        binding.rvMemoriesGrid.setAdapter(adapter);
+    }
+
+    private void setupFloatingActionBar() {
+        binding.fabAddMemory.setOnClickListener(click -> navigateToCreateMemory());
+    }
+
+    // Memories come from Room through the ViewModel. LiveData re-emits whenever the table changes,
+    // so the grid refreshes by itself after a memory is added, edited or deleted.
+    private void observeMemories() {
+        viewModel.getAllMemories().observe(getViewLifecycleOwner(), memories -> {
+            this.memories.clear();
+
+            if (memories != null) {
+                this.memories.addAll(memories);
+            }
+
+            applyFilters();
+        });
+
+        viewModel.getErrorMessage().observe(getViewLifecycleOwner(), message -> {
+            if (message != null) {
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                viewModel.clearError();
+            }
+        });
+    }
+
+    private void navigateToCreateMemory() {
+        // '0' indicates a new memory to Room's auto ID generation
+        navController.navigate(GalleryFragmentDirections.actionGalleryFragmentToEditFragment(0));
+    }
+
+    private void navigateToEditMemory(MemoryGalleryItem item) {
+        navController.navigate(GalleryFragmentDirections.actionGalleryFragmentToDetailFragment(item.memory.id));
     }
 
     private void showRatingFilterDialog(View anchor) {
@@ -185,7 +309,7 @@ public class GalleryFragment extends Fragment {
                     }
                 })
                 .setPositiveButton("Apply", (dialog, which) -> {
-                    this.selectedRatings.clear();
+                    selectedRatings.clear();
 
                     if (pendingSelection.size() < ratingValues.length) {
                         selectedRatings.addAll(pendingSelection);
@@ -195,7 +319,7 @@ public class GalleryFragment extends Fragment {
                     applyFilters();
                 })
                 .setNeutralButton("Clear All", (dialog, which) -> {
-                    this.selectedRatings.clear();
+                    selectedRatings.clear();
 
                     updateRatingFilterUI();
                     applyFilters();
@@ -206,7 +330,7 @@ public class GalleryFragment extends Fragment {
     private void updateRatingFilterUI() {
         binding.chipGroupActiveRatings.removeAllViews();
 
-        if (this.selectedRatings.isEmpty()) {
+        if (selectedRatings.isEmpty()) {
             binding.scrollActiveRatingFilters.setVisibility(View.GONE);
             binding.btnFilterRating.setColorFilter(Color.parseColor("#5C6470"));
             return;
@@ -217,6 +341,7 @@ public class GalleryFragment extends Fragment {
 
         int darkColor = Color.parseColor("#1A1C1E");
 
+        // TODO: If there's time check for possible optimizations
         for (int rating : this.selectedRatings) {
             Chip chip = new Chip(requireContext());
 
@@ -236,45 +361,13 @@ public class GalleryFragment extends Fragment {
             chip.setClickable(false);
 
             chip.setOnCloseIconClickListener(v -> {
-                this.selectedRatings.remove(rating);
+                selectedRatings.remove(rating);
                 updateRatingFilterUI();
                 applyFilters();
             });
 
             binding.chipGroupActiveRatings.addView(chip);
         }
-    }
-
-    private void setupRecyclerView() {
-        binding.rvMemoriesGrid.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        adapter = new MemoryGridAdapter(this::navigateToEditMemory);
-
-        binding.rvMemoriesGrid.setAdapter(adapter);
-    }
-
-    private void setupNavigationHooks() {
-        binding.fabAddMemory.setOnClickListener(click -> navigateToCreateMemory());
-    }
-
-    // Memories come from Room through the ViewModel. LiveData re-emits whenever the table changes,
-    // so the grid refreshes by itself after a memory is added, edited or deleted.
-    private void observeMemories() {
-        viewModel.getAllMemories().observe(getViewLifecycleOwner(), memories -> {
-            this.memories.clear();
-
-            if (memories != null) {
-                this.memories.addAll(memories);
-            }
-
-            applyFilters();
-        });
-
-        viewModel.getErrorMessage().observe(getViewLifecycleOwner(), message -> {
-            if (message != null) {
-                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
-                viewModel.clearError();
-            }
-        });
     }
 
     private void applyFilters() {
@@ -308,15 +401,6 @@ public class GalleryFragment extends Fragment {
         return (memory.title != null && memory.title.toLowerCase(Locale.getDefault()).contains(query))
                 || (memory.description != null && memory.description.toLowerCase(Locale.getDefault()).contains(query))
                 || (memory.location != null && memory.location.toLowerCase(Locale.getDefault()).contains(query));
-    }
-
-    private void navigateToCreateMemory() {
-        // '0' indicates a new memory to Room's auto ID generation
-        navController.navigate(GalleryFragmentDirections.actionGalleryFragmentToEditFragment(0));
-    }
-
-    private void navigateToEditMemory(MemoryGalleryItem item) {
-        navController.navigate(GalleryFragmentDirections.actionGalleryFragmentToDetailFragment(item.memory.id));
     }
 
     @Override

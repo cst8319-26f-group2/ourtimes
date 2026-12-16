@@ -5,10 +5,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="6dp"
+    android:layout_margin="8dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardCornerRadius="12dp"
+    app:cardCornerRadius="8dp"
     app:cardElevation="3dp">
 
     <LinearLayout
@@ -20,7 +20,7 @@
         <ImageView
             android:id="@+id/iv_memory_thumbnail"
             android:layout_width="match_parent"
-            android:layout_height="140dp"
+            android:layout_height="194dp"
             android:scaleType="centerCrop"
             android:contentDescription="Memory thumbnail"
             tools:src="@drawable/placeholder" />
@@ -29,7 +29,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="10dp">
+            android:padding="8dp">
 
             <TextView
                 android:id="@+id/tv_memory_title"
@@ -37,10 +37,9 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                tools:text="Memory Title"
-                android:textColor="#1A1C1E"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="@dimen/text_size_title"
+                tools:text="Memory Title" />
 
             <TextView
                 android:id="@+id/tv_memory_meta"
@@ -49,19 +48,20 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                tools:text="Nov 25, 2026 - Ottawa, ON"
-                android:textColor="#5C6470"
-                android:textSize="12sp" />
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="@dimen/text_size_small"
+                tools:text="Nov 25, 2026 - Ottawa, ON" />
 
             <RatingBar
                 android:id="@+id/memory_rating"
                 style="@style/Widget.AppCompat.RatingBar.Small"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="4dp"
                 android:numStars="5"
                 android:isIndicator="true"
-                android:progressTint="#D97706"
+                android:progressTint="@color/rating"
+                android:secondaryProgressTint="@color/rating_shadow"
                 tools:rating="4" />
 
         </LinearLayout>
